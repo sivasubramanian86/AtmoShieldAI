@@ -1,0 +1,121 @@
+name: AtmoShieldAI CI/CD Quality Gates
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===========================================================================
+  # 1. Gitleaks Secret Scanning Gate
+  # ===========================================================================
+  secret-scan:
+    name: Gitleaks Secret Scanning Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Execute Gitleaks Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ===========================================================================
+  # 2. Python Backend Quality Gates (Lint, Typecheck, SAST & 100% Pytest)
+  # ===========================================================================
+  backend-quality-gates:
+    name: Backend Quality Assurance (Ruff, Mypy, Bandit, Pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff mypy bandit pytest pytest-cov pytest-asyncio pytest-mock
+
+      - name: Run Ruff Linter Check
+        run: ruff check backend
+
+      - name: Run Ruff Format Check
+        run: ruff format --check backend
+
+      - name: Run Mypy Strict Typing Analysis
+        run: mypy backend --strict --explicit-package-bases
+
+      - name: Run Bandit AST Security Scan
+        run: bandit -r backend/app -ll -ii
+
+      - name: Run Pytest Test Suite with Coverage Gate
+        run: |
+          pytest backend/tests --cov=backend.app --cov-report=term-missing --cov-report=xml --cov-fail-under=90
+
+  # ===========================================================================
+  # 3. Frontend Quality Gates (TypeScript, Vitest & Production Build)
+  # ===========================================================================
+  frontend-quality-gates:
+    name: Frontend Quality Assurance (Vitest, TSC, Vite Build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Verify TypeScript Types
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Run Vitest Unit & Integration Suite
+        working-directory: frontend
+        run: npm run test:coverage
+
+      - name: Execute Vite Production Build
+        working-directory: frontend
+        run: npm run build
+
+  # ===========================================================================
+  # 4. Multi-Stage Docker Container Build Verification
+  # ===========================================================================
+  container-build-gate:
+    name: Multi-Stage Docker Build Verification
+    runs-on: ubuntu-latest
+    needs: [backend-quality-gates, frontend-quality-gates]
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Container Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: atmoshield-ai:test

@@ -1,0 +1,265 @@
+import React, { useState, useEffect } from 'react';
+import { Sidebar } from './components/common/sidebar';
+import { Header } from './components/common/header';
+import { TodayFamilyShieldView } from './components/views/today-family-shield-view';
+import { ChronometerView } from './components/views/chronometer-view';
+import { FamilyRadarView } from './components/views/family-radar-view';
+import { RoutineShifterView } from './components/views/routine-shifter-view';
+import { IAQStudioView } from './components/views/iaq-studio-view';
+import { ImpactLedgerView } from './components/views/impact-ledger-view';
+import { FAQView } from './components/views/faq-view';
+import { EmergencyGuideView } from './components/views/emergency-guide-view';
+import { SettingsView } from './components/views/settings-view';
+import { QATestRunnerModal } from './components/views/qa-test-runner-modal';
+import {
+  MOCK_DIURNAL_FORECAST,
+  MOCK_FAMILY_PROFILE,
+  MOCK_IAQ_RECOMMENDATION,
+  MOCK_ROUTINE_PLAN,
+  MOCK_VERIFIED_RECEIPT,
+} from './services/mock-data';
+import { AtmoShieldApiClient, BackendHealthStatus } from './services/api-client';
+import {
+  DailyActivity,
+  DiurnalForecast,
+  FamilyProfile,
+  IAQRecommendation,
+  NavTabId,
+  RoutineOptimizationPlan,
+  VerifiedImpactReceipt,
+} from './types';
+
+export const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<NavTabId>('today-shield');
+  const [city, setCity] = useState<string>(() => {
+    return localStorage.getItem('atmoshield_city') || 'New Delhi';
+  });
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    const saved = localStorage.getItem('atmoshield_theme');
+    if (saved) return saved === 'dark';
+    return true; // default to dark mode
+  });
+  const [isTestModalOpen, setIsTestModalOpen] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+
+  // Core state
+  const [forecast, setForecast] = useState<DiurnalForecast>(MOCK_DIURNAL_FORECAST);
+  const [family, setFamily] = useState<FamilyProfile>(MOCK_FAMILY_PROFILE);
+  const [plan, setPlan] = useState<RoutineOptimizationPlan>(MOCK_ROUTINE_PLAN);
+  const [iaqRecommendation, setIaqRecommendation] = useState<IAQRecommendation>(MOCK_IAQ_RECOMMENDATION);
+  const [receipt, setReceipt] = useState<VerifiedImpactReceipt>(MOCK_VERIFIED_RECEIPT);
+
+  const [health, setHealth] = useState<BackendHealthStatus>({
+    online: false,
+    service: 'Checking...',
+    timestamp: new Date().toISOString(),
+    latencyMs: 0,
+  });
+
+  const [loading, setLoading] = useState<boolean>(false);
+
+  // Sync dark class on document and persist to localStorage
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('atmoshield_theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('atmoshield_theme', 'light');
+    }
+  }, [isDark]);
+
+  // Initial data load and health check
+  useEffect(() => {
+    let mounted = true;
+
+    const checkBackend = async () => {
+      const status = await AtmoShieldApiClient.checkHealth();
+      if (!mounted) return;
+      setHealth(status);
+
+      if (status.online) {
+        // Hydrate from live backend
+        try {
+          const liveForecast = await AtmoShieldApiClient.getDiurnalForecast(city);
+          if (mounted && liveForecast) setForecast(liveForecast);
+        } catch {
+          // Keep mock
+        }
+      }
+    };
+
+    checkBackend();
+    const timer = setInterval(checkBackend, 15000);
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+    };
+  }, [city]);
+
+  // Handle City Change
+  const handleCityChange = async (newCity: string) => {
+    setCity(newCity);
+    localStorage.setItem('atmoshield_city', newCity);
+    setFamily((prev) => ({ ...prev, city: newCity }));
+    const updatedForecast = await AtmoShieldApiClient.getDiurnalForecast(newCity);
+    setForecast(updatedForecast);
+  };
+
+  // Optimize Routines
+  const handleOptimizeRoutines = async (activities: DailyActivity[]) => {
+    setLoading(true);
+    try {
+      await AtmoShieldApiClient.saveFamilyProfile(family);
+      const updatedPlan = await AtmoShieldApiClient.optimizeRoutines(family.family_id, activities);
+      setPlan(updatedPlan);
+
+      // Issue new receipt
+      const updatedReceipt = await AtmoShieldApiClient.issueImpactReceipt(family.family_id, updatedPlan);
+      setReceipt(updatedReceipt);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Run IAQ Audit
+  const handleRunIAQAudit = async (params: {
+    room_name: string;
+    area_sqft: number;
+    ceiling_height_ft: number;
+    draft_risk: string;
+    budget_inr: number;
+    vulnerability_weight: number;
+  }) => {
+    setLoading(true);
+    try {
+      const updatedRec = await AtmoShieldApiClient.auditRoomIaq(params);
+      setIaqRecommendation(updatedRec);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const currentHour = new Date().getHours();
+  const telemetryList = forecast?.hourly_forecast || forecast?.hourly || [];
+  const currentTelemetry =
+    telemetryList.find((h) => h.hour === currentHour) ||
+    telemetryList[14] ||
+    telemetryList[0] || {
+      hour: currentHour,
+      time_label: `${currentHour}:00`,
+      pm25: 120,
+      pm10: 180,
+      aqi: 150,
+      temperature_c: 20,
+      humidity_pct: 60,
+      boundary_layer_height_m: 800,
+      inversion_risk: 'moderate' as const,
+      dispersion_index: 60,
+      is_inversion_hazard: false,
+      is_convective_valley: true,
+    };
+
+  return (
+    <div className="min-h-screen flex bg-slate-50 dark:bg-smog-950 text-slate-900 dark:text-slate-100 transition-colors">
+      {/* Persistent Left Sidebar */}
+      <Sidebar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        health={health}
+        onOpenTestModal={() => setIsTestModalOpen(true)}
+        isOpenMobile={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
+      />
+
+      {/* Main Content Area (offset by sidebar on desktop) */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-72 transition-all">
+        {/* Top Header */}
+        <Header
+          city={city}
+          onCityChange={handleCityChange}
+          currentAqi={currentTelemetry.aqi}
+          currentPm25={currentTelemetry.pm25}
+          health={health}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark(!isDark)}
+          onOpenTestModal={() => setIsTestModalOpen(true)}
+          onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        />
+
+        {/* View Routing */}
+        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+          {activeTab === 'today-shield' && (
+            <TodayFamilyShieldView
+              forecast={forecast}
+              family={family}
+              plan={plan}
+              onNavigateTab={setActiveTab}
+              city={city}
+            />
+          )}
+
+          {(activeTab === 'when-to-go-out' || activeTab === 'chronometer') && (
+            <ChronometerView forecast={forecast} />
+          )}
+
+          {activeTab === 'family-radar' && (
+            <FamilyRadarView family={family} onUpdateFamily={setFamily} />
+          )}
+
+          {activeTab === 'routine-shifter' && (
+            <RoutineShifterView
+              plan={plan}
+              onOptimize={handleOptimizeRoutines}
+              loading={loading}
+            />
+          )}
+
+          {activeTab === 'iaq-studio' && (
+            <IAQStudioView
+              recommendation={iaqRecommendation}
+              onRunAudit={handleRunIAQAudit}
+              loading={loading}
+            />
+          )}
+
+          {activeTab === 'impact-ledger' && <ImpactLedgerView receipt={receipt} />}
+
+          {activeTab === 'faq' && <FAQView />}
+
+          {activeTab === 'emergency' && <EmergencyGuideView />}
+
+          {activeTab === 'settings' && (
+            <SettingsView
+              family={family}
+              onUpdateFamily={setFamily}
+              city={city}
+              onCityChange={handleCityChange}
+            />
+          )}
+        </main>
+
+        {/* Footer */}
+        <footer className="border-t border-slate-200 dark:border-smog-800 bg-white dark:bg-smog-900 px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-slate-800 dark:text-slate-200">AtmoShieldAI</span>
+              <span>•</span>
+              <span>PromptWars Challenge 6: Urban Air Quality Assistant</span>
+            </div>
+            <div className="flex items-center gap-4 text-[11px] font-mono text-slate-400">
+              <span>Google Stitch MCP Design</span>
+              <span>•</span>
+              <span>ICRP 66 Respiratory Model</span>
+              <span>•</span>
+              <span>Corsi-Rosenthal Physics</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      {/* Evaluator QA Test Modal */}
+      <QATestRunnerModal isOpen={isTestModalOpen} onClose={() => setIsTestModalOpen(false)} />
+    </div>
+  );
+};

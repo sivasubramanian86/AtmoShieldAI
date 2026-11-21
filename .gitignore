@@ -37,10 +37,18 @@ env/
 .coverage
 .coverage.*
 htmlcov/
+coverage/
+frontend/coverage/
 .tox/
 .nox/
 coverage.xml
 *.cover
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
 
 # Node.js / Frontend
 node_modules/
@@ -78,6 +86,7 @@ credentials.json
 docs/architecture/IMPLEMENTATION_PLAN.md
 scratch/
 .agent_state/
+.github/context-mode/
 
 # Strict Size Gate (< 10 MB total footprint)
 *.mp4
