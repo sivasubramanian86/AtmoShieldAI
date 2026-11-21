@@ -214,4 +214,3 @@ def get_storage_service() -> StorageService:
         StorageService instance.
     """
     return StorageService()
-

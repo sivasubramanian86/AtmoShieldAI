@@ -252,4 +252,3 @@ def get_telemetry_service() -> TelemetryService:
         TelemetryService instance.
     """
     return TelemetryService()
-

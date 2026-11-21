@@ -92,4 +92,3 @@ async def async_client(test_storage: StorageService) -> AsyncGenerator[AsyncClie
     ) as client:
         yield client
     app.dependency_overrides.clear()
-

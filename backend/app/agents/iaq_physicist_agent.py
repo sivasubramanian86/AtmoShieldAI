@@ -45,4 +45,3 @@ def get_iaq_agent() -> IndoorIAQPhysicistAgent:
         IndoorIAQPhysicistAgent instance.
     """
     return IndoorIAQPhysicistAgent()
-

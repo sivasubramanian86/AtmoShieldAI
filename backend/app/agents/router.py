@@ -102,4 +102,3 @@ def get_router_agent() -> SupervisorRouterAgent:
         SupervisorRouterAgent instance.
     """
     return SupervisorRouterAgent()
-
