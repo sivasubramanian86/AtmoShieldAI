@@ -1,0 +1,88 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.env
+!.env.example
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+
+# Node.js / Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.firebase/
+.pnpm-debug.log*
+dist/
+build/
+.next/
+out/
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets & Local credentials
+*.pem
+*.key
+*service_account*.json
+credentials.json
+.gcp_credentials/
+
+# Local Planning, Scratch & Ephemeral Specs (Never commit to public git)
+*implementation_plan*.md
+*_implementation_plan.md
+*IMPLEMENTATION_PLAN*.md
+docs/architecture/IMPLEMENTATION_PLAN.md
+scratch/
+.agent_state/
+
+# Strict Size Gate (< 10 MB total footprint)
+*.mp4
+*.avi
+*.mov
+*.wav
+*.mp3
+!frontend/public/favicon.ico
