@@ -84,6 +84,12 @@ credentials.json
 *_implementation_plan.md
 *IMPLEMENTATION_PLAN*.md
 docs/architecture/IMPLEMENTATION_PLAN.md
+phase-*.md
+*video_script*
+*devpost*
+*Blueprint*
+*blueprint*
+*.pdf
 scratch/
 .agent_state/
 .github/context-mode/

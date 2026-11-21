@@ -9,13 +9,15 @@
 **PromptWars Challenge 6: Urban Air Quality Assistant**
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary_Source--Available_v1.0-blue.svg)](LICENSE.md)
+[![CI/CD Quality Gates](https://github.com/sivasubramanian86/AtmoShieldAI/actions/workflows/ci.yml/badge.svg)](https://github.com/sivasubramanian86/AtmoShieldAI/actions)
+[![Security Policy](https://img.shields.io/badge/Security-SAIF_Hardened-success.svg)](SECURITY.md)
+[![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-purple.svg)](ACCESSIBILITY.md)
+[![Contributing](https://img.shields.io/badge/Contributions-Welcome-orange.svg)](CONTRIBUTING.md)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://python.org)
 [![React 18 + Vite 6](https://img.shields.io/badge/Frontend-React_18_+_Vite_6-61DAFB.svg)](https://react.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com)
 [![Google Cloud Run](https://img.shields.io/badge/Deploy-Cloud%20Run-4285F4.svg)](https://cloud.google.com/run)
-[![Google Stitch MCP](https://img.shields.io/badge/Design-Google%20Stitch%20MCP-FF6F00.svg)](docs/stitch_design_spec.md)
 [![Test Coverage: 100%](https://img.shields.io/badge/Coverage-100.00%25-brightgreen.svg)](#quality-gates--verification-ledger)
-[![Zero Arithmetic Hallucination](https://img.shields.io/badge/Math-Zero%20Hallucination-success.svg)](#mathematical-physics--inhalation-models)
 
 ---
 
@@ -248,6 +250,25 @@ AtmoShieldAI/
 ├── pyproject.toml               # Pytest, Coverage, Ruff, Mypy, Bandit configurations
 └── README.md                    # Project documentation
 ```
+
+---
+
+## 📋 Repository Standards & Community Health
+
+AtmoShieldAI maintains enterprise GitHub standards:
+
+- 🛡️ **[SECURITY.md](SECURITY.md)** — Vulnerability reporting SLA, Google SAIF threat model, and zero-PII policies.
+- ♿ **[ACCESSIBILITY.md](ACCESSIBILITY.md)** — WCAG 2.1 AA compliance, high-contrast smog gauges, ARIA live regions, and 10 Indic languages.
+- 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Non-negotiable quality gates, 100% test coverage standards, and PR workflows.
+- 📜 **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** — Contributor Covenant v2.1.
+- 🆘 **[SUPPORT.md](SUPPORT.md)** — Technical channels, dosimetric health disclaimers, and CPCB/SAFAR government data sources.
+- 📦 **[CHANGELOG.md](CHANGELOG.md)** — Semantic Versioning and full phase release history.
+- ⚙️ **[.env.example](.env.example)** — Environment variable specifications for Google Cloud Run ADC / local development.
+- 🏛️ **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — In-depth planetary boundary layer dynamics and 5-agent micro-swarm topology.
+- 🔌 **[docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md)** — Complete OpenAPI 3.1 REST contracts.
+- 🚀 **[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)** — Google Cloud Run container deployment guide.
+- 🔒 **[docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)** — SAIF alignment and automated SAST audit reports.
+- 📊 **[docs/GITHUB_HYGIENE.md](docs/GITHUB_HYGIENE.md)** — Repository scorecard and Conventional Commits guide.
 
 ---
 
