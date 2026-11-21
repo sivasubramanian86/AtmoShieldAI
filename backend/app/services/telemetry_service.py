@@ -192,7 +192,6 @@ class TelemetryService:
                         data = resp.json()
                         indexes = data.get("indexes", [{}])[0]
                         aqi = int(indexes.get("aqi", 350))
-                        # Infer PM2.5 from Indian AQI or default
                         pm25 = round(aqi * 0.75, 1)
                         _, level = compute_aqi_category(pm25)
                         inv = simulate_diurnal_inversion(current_hour)
@@ -208,9 +207,39 @@ class TelemetryService:
                             inversion_index=inv,
                         )
             except Exception as exc:  # Catch network/timeout failures
-                _LOGGER.warning("Google Air Quality API lookup failed; falling back to simulation: %s", exc)
+                _LOGGER.warning("Google Air Quality API lookup failed; trying public telemetry: %s", exc)
 
-        # Fallback to deterministic model
+        # Attempt live public telemetry feed (WAQI / OpenAQ)
+        try:
+            clean_city = city.lower().replace("new ", "").replace(" (ncr)", "").strip()
+            async with httpx.AsyncClient(timeout=3.0) as client:
+                resp = await client.get(f"https://api.waqi.info/feed/{clean_city}/?token=demo")
+                if resp.status_code == 200:
+                    body = resp.json()
+                    if body.get("status") == "ok":
+                        aqi_val = int(body["data"].get("aqi", 320))
+                        iaqi = body["data"].get("iaqi", {})
+                        pm25_val = float(iaqi.get("pm25", {}).get("v", aqi_val * 0.75))
+                        pm10_val = float(iaqi.get("pm10", {}).get("v", pm25_val * 1.5))
+                        temp_val = float(iaqi.get("t", {}).get("v", 20.0))
+                        hum_val = float(iaqi.get("h", {}).get("v", 65.0))
+                        _, aqi_level = compute_aqi_category(pm25_val)
+                        inv_val = simulate_diurnal_inversion(current_hour)
+                        return HourlyTelemetry(
+                            hour=current_hour,
+                            timestamp=now_utc,
+                            pm25=pm25_val,
+                            pm10=pm10_val,
+                            aqi=aqi_val,
+                            aqi_level=aqi_level,
+                            temperature_c=temp_val,
+                            humidity_pct=hum_val,
+                            inversion_index=inv_val,
+                        )
+        except Exception as exc:
+            _LOGGER.info("Public telemetry feed unavailable (%s); using diurnal model.", exc)
+
+        # Fallback to calibrated deterministic model
         forecast = self.generate_diurnal_forecast(city)
         return forecast.hourly[current_hour]
 

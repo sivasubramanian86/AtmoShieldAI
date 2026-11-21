@@ -8,7 +8,7 @@
 ### Diurnal Boundary Layer Resilience Swarm & Deterministic Exposure Shield
 **PromptWars Challenge 6: Urban Air Quality Assistant**
 
-[![License: Proprietary](https://img.shields.io/badge/License-Proprietary_Source--Available_v1.0-blue.svg)](LICENSE.md)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary_Source--Available_v1.0-blue.svg)](LICENSE)
 [![CI/CD Quality Gates](https://github.com/sivasubramanian86/AtmoShieldAI/actions/workflows/ci.yml/badge.svg)](https://github.com/sivasubramanian86/AtmoShieldAI/actions)
 [![Security Policy](https://img.shields.io/badge/Security-SAIF_Hardened-success.svg)](SECURITY.md)
 [![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-purple.svg)](ACCESSIBILITY.md)

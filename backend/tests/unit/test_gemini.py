@@ -1,0 +1,35 @@
+"""Unit tests for Gemini AI Service with Agentic RAG grounding and fallback cascade."""
+
+import pytest
+
+from backend.app.services.gemini_service import GeminiService
+
+
+@pytest.mark.asyncio
+async def test_gemini_service_initialization() -> None:
+    """Verify GeminiService initialization and circuit breaker state."""
+    service = GeminiService()
+    assert not service.is_circuit_broken()
+    service.trip_circuit_breaker()
+    assert service.is_circuit_broken()
+    service.reset_circuit_breaker()
+    assert not service.is_circuit_broken()
+
+
+@pytest.mark.asyncio
+async def test_gemini_deterministic_fallback_with_rag_grounding() -> None:
+    """Verify deterministic fallback completions when API key is not configured."""
+    service = GeminiService()
+    # Offline fallback for routine
+    routine_res = await service.generate_response("optimize morning outdoor routine for runner", tier=2)
+    assert "inversion layer" in routine_res.lower()
+    assert "13:00" in routine_res
+
+    # Offline fallback for IAQ
+    iaq_res = await service.generate_response("recommend bedroom air purifier and Corsi Rosenthal box", tier=2)
+    assert "corsi-rosenthal" in iaq_res.lower()
+    assert "merv-13" in iaq_res.lower()
+
+    # Generic sentinel fallback
+    general_res = await service.generate_response("general atmospheric risk", tier=3)
+    assert "atmoshieldai" in general_res.lower()

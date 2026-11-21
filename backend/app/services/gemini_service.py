@@ -1,10 +1,12 @@
 """Gemini Generative AI client wrapper with multi-tier model fallback and context caching."""
 
 import hashlib
+import os
 
 from backend.app.config import get_settings
 from backend.app.core.exceptions import QuotaExceededException
 from backend.app.core.logging import get_logger
+from backend.app.services.rag_service import get_rag_engine
 
 _LOGGER = get_logger(__name__)
 
@@ -66,7 +68,7 @@ class GeminiService:
 
         Tier Cascade:
             Tier 1: gemini-2.5-pro (Multimodal vision / deep analysis)
-            Tier 2: gemini-2.5-flash (Fast swarm routing & scheduling)
+            Tier 2: gemini-2.5-flash / gemini-2.0-flash (Fast swarm routing & scheduling)
             Tier 3: gemini-2.5-flash-lite (Telemetry / JSON transforms)
             Tier 4: Deterministic Python algorithms
 
@@ -78,13 +80,25 @@ class GeminiService:
         Returns:
             Generated response text or deterministic synthetic completion.
         """
-        if self._circuit_broken or not self._settings.gemini_api_key:
+        # Ground prompt with Agentic RAG scientific context
+        rag_engine = get_rag_engine()
+        retrieved_chunks = rag_engine.retrieve(prompt, top_k=2)
+        grounding_prefix = "\n".join(
+            [f"[GROUNDED EVIDENCE from {c['title']} ({c['citation']})]: {c['content']}" for c in retrieved_chunks]
+        )
+        augmented_prompt = f"{grounding_prefix}\n\n[USER/AGENT QUERY]: {prompt}" if grounding_prefix else prompt
+
+        has_gcp_auth = bool(
+            self._settings.gemini_api_key
+            or os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+            or os.environ.get("K_SERVICE")
+        )
+
+        if self._circuit_broken or not has_gcp_auth:
             return self._deterministic_fallback(prompt, tier)
 
         try:
-            # When live API key is configured, invoke google-genai client
-            # Here we provide seamless production-ready handling
-            return await self._call_gemini_api(prompt, system_instruction, tier)
+            return await self._call_gemini_api(augmented_prompt, system_instruction, tier)
         except QuotaExceededException:
             _LOGGER.warning("Gemini API quota exceeded (HTTP 429); tripping circuit breaker to Tier 4.")
             self.trip_circuit_breaker()
@@ -94,7 +108,7 @@ class GeminiService:
             return self._deterministic_fallback(prompt, tier)
 
     async def _call_gemini_api(self, prompt: str, system_instruction: str, tier: int) -> str:
-        """Execute API request against Google GenAI client.
+        """Execute API request against Google GenAI client (Developer API or Vertex AI).
 
         Args:
             prompt: Input text prompt.
@@ -104,23 +118,43 @@ class GeminiService:
         Returns:
             Model completion string.
         """
-        # Determine model name by tier
+        # Model candidate cascade based on tier
         if tier == 1:
-            model_name = self._settings.gemini_pro_model
+            candidate_models = [self._settings.gemini_pro_model, "gemini-1.5-pro"]
         elif tier == 3:
-            model_name = self._settings.gemini_flash_lite_model
+            candidate_models = [self._settings.gemini_flash_lite_model, "gemini-2.0-flash-lite", "gemini-1.5-flash"]
         else:
-            model_name = self._settings.gemini_flash_model
+            candidate_models = [self._settings.gemini_flash_model, "gemini-2.0-flash", "gemini-1.5-flash"]
 
-        # If google-genai is available and API key present
         from google import genai
 
-        client = genai.Client(api_key=self._settings.gemini_api_key)
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-        )
-        return str(response.text)
+        # Initialize client: Developer API key or Vertex AI Enterprise Agent Platform
+        if self._settings.gemini_api_key:
+            client = genai.Client(api_key=self._settings.gemini_api_key)
+        else:
+            client = genai.Client(
+                vertexai=True,
+                project=self._settings.google_cloud_project,
+                location=self._settings.google_cloud_location,
+            )
+
+        last_error: Exception | None = None
+        for model_name in candidate_models:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                )
+                if response and response.text:
+                    return str(response.text)
+            except Exception as exc:
+                last_error = exc
+                _LOGGER.info("Model candidate '%s' unavailable (%s); attempting next tier.", model_name, exc)
+                continue
+
+        if last_error:
+            raise last_error
+        return self._deterministic_fallback(prompt, tier)
 
     def _deterministic_fallback(self, prompt: str, tier: int) -> str:
         """Produce reliable deterministic synthesized completions when offline.

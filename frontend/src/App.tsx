@@ -13,10 +13,10 @@ import { SettingsView } from './components/views/settings-view';
 import { QATestRunnerModal } from './components/views/qa-test-runner-modal';
 import {
   MOCK_DIURNAL_FORECAST,
-  MOCK_FAMILY_PROFILE,
   MOCK_IAQ_RECOMMENDATION,
   MOCK_ROUTINE_PLAN,
   MOCK_VERIFIED_RECEIPT,
+  getRegionalFamilyProfile,
 } from './services/mock-data';
 import { AtmoShieldApiClient, BackendHealthStatus } from './services/api-client';
 import {
@@ -44,7 +44,9 @@ export const App: React.FC = () => {
 
   // Core state
   const [forecast, setForecast] = useState<DiurnalForecast>(MOCK_DIURNAL_FORECAST);
-  const [family, setFamily] = useState<FamilyProfile>(MOCK_FAMILY_PROFILE);
+  const [family, setFamily] = useState<FamilyProfile>(() => {
+    return getRegionalFamilyProfile(localStorage.getItem('atmoshield_city') || 'New Delhi');
+  });
   const [plan, setPlan] = useState<RoutineOptimizationPlan>(MOCK_ROUTINE_PLAN);
   const [iaqRecommendation, setIaqRecommendation] = useState<IAQRecommendation>(MOCK_IAQ_RECOMMENDATION);
   const [receipt, setReceipt] = useState<VerifiedImpactReceipt>(MOCK_VERIFIED_RECEIPT);
@@ -101,7 +103,8 @@ export const App: React.FC = () => {
   const handleCityChange = async (newCity: string) => {
     setCity(newCity);
     localStorage.setItem('atmoshield_city', newCity);
-    setFamily((prev) => ({ ...prev, city: newCity }));
+    const regionalFamily = getRegionalFamilyProfile(newCity);
+    setFamily(regionalFamily);
     const updatedForecast = await AtmoShieldApiClient.getDiurnalForecast(newCity);
     setForecast(updatedForecast);
   };
