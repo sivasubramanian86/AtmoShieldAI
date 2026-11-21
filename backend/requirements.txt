@@ -1,0 +1,29 @@
+# AtmoShieldAI — Production Python Dependencies
+
+# Core Web Framework & ASGI
+fastapi>=0.115.0
+uvicorn[standard]>=0.28.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+
+# Google Cloud & Generative AI Ecosystem
+google-genai>=0.1.1
+google-cloud-firestore>=2.16.0
+google-cloud-secret-manager>=2.18.0
+google-cloud-logging>=3.10.0
+google-auth>=2.29.0
+
+# Asynchronous Persistence & Resilience
+aiosqlite>=0.20.0
+python-dotenv>=1.0.1
+tenacity>=8.2.3
+
+# Development, Security & Testing Quality Gates
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.1.0
+ruff>=0.3.0
+mypy>=1.9.0
+bandit>=1.7.8
