@@ -4,11 +4,13 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.agents.router import SupervisorRouterAgent, get_router_agent
+from backend.app.core.security import sanitize_user_input
 from backend.app.models.domain.family import FamilyProfile
 from backend.app.models.domain.iaq import IAQAuditRequest, IAQRecommendation
 from backend.app.models.domain.impact import VerifiedImpactReceipt
 from backend.app.models.domain.routine import DailyActivity, RoutineOptimizationPlan
 from backend.app.models.domain.telemetry import DiurnalForecast
+from backend.app.services.gemini_service import GeminiService, get_gemini_service
 from backend.app.services.storage_service import StorageService, get_storage_service
 
 router = APIRouter()
@@ -107,3 +109,57 @@ def triage_intent(
     """
     intent = router_agent.triage_intent(request.query)
     return TriageResponse(query=request.query, intent=intent)
+
+
+class HologramChatRequest(BaseModel):
+    """Request payload for Prana Hologram Live Assistant voice and guidance interaction."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    query: str = Field(..., min_length=1, max_length=1000, description="Spoken or typed user question")
+    city: str = Field(default="New Delhi", max_length=100, description="Current city location")
+    elder_mode: bool = Field(default=True, description="Enable simplified warm elder advice mode")
+    language: str = Field(default="en", max_length=10, description="Target ISO language code (e.g. 'hi', 'ta', 'en')")
+
+
+class HologramChatResponse(BaseModel):
+    """Response payload returned by Prana Hologram Live Assistant."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    model_used: str
+    city: str
+    language: str
+    spoken_audio_script: str
+    visual_state: str
+    aura_color: str
+    safe_window: str
+    suggested_actions: list[str]
+
+
+@router.post(
+    "/hologram/chat",
+    response_model=HologramChatResponse,
+    summary="Prana 3D Hologram Live Assistant multimodal voice and elder guidance endpoint",
+)
+async def hologram_chat(
+    request: HologramChatRequest,
+    gemini: GeminiService = Depends(get_gemini_service),
+) -> HologramChatResponse:
+    """Invoke Prana 3D Hologram Live Assistant with Gemini 2.5 Flash Live API and RAG grounding.
+
+    Args:
+        request: HologramChatRequest containing query, city, and language.
+        gemini: Injected GeminiService.
+
+    Returns:
+        HologramChatResponse with synthesized audio script, aura visual state, and safe window.
+    """
+    clean_query = sanitize_user_input(request.query)
+    guidance = await gemini.generate_hologram_elder_guidance(
+        query=clean_query,
+        city=request.city,
+        elder_mode=request.elder_mode,
+        language=request.language,
+    )
+    return HologramChatResponse(**guidance)

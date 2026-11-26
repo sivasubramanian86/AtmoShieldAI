@@ -12,6 +12,10 @@ import { EmergencyGuideView } from './components/views/emergency-guide-view';
 import { SettingsView } from './components/views/settings-view';
 import { QATestRunnerModal } from './components/views/qa-test-runner-modal';
 import {
+  PranaHologramAssistant,
+  PranaFloatingOrbButton,
+} from './components/common/prana-hologram-assistant';
+import {
   MOCK_DIURNAL_FORECAST,
   MOCK_IAQ_RECOMMENDATION,
   MOCK_ROUTINE_PLAN,
@@ -40,6 +44,7 @@ export const App: React.FC = () => {
     return true; // default to dark mode
   });
   const [isTestModalOpen, setIsTestModalOpen] = useState<boolean>(false);
+  const [isHologramOpen, setIsHologramOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   // Core state
@@ -188,6 +193,7 @@ export const App: React.FC = () => {
           onToggleTheme={() => setIsDark(!isDark)}
           onOpenTestModal={() => setIsTestModalOpen(true)}
           onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          onOpenHologram={() => setIsHologramOpen(true)}
         />
 
         {/* View Routing */}
@@ -263,6 +269,15 @@ export const App: React.FC = () => {
 
       {/* Evaluator QA Test Modal */}
       <QATestRunnerModal isOpen={isTestModalOpen} onClose={() => setIsTestModalOpen(false)} />
+
+      {/* Prana 3D Hologram Assistant & Floating Ambient Orb */}
+      <PranaHologramAssistant
+        city={city}
+        isOpen={isHologramOpen}
+        onClose={() => setIsHologramOpen(false)}
+        onNavigateTab={(tab) => setActiveTab(tab as NavTabId)}
+      />
+      <PranaFloatingOrbButton onOpen={() => setIsHologramOpen(true)} />
     </div>
   );
 };

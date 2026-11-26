@@ -32,13 +32,19 @@ class Settings(BaseSettings):
         description="Application secret key for session signatures",
     )
 
-    # Gemini & Google Cloud
-    google_cloud_project: str = Field(default="atmoshield-ai-dev", description="GCP project ID")
-    google_cloud_location: str = Field(default="us-central1", description="GCP regional endpoint")
-    gemini_api_key: str = Field(default="", description="Gemini API key for direct developer access")
+    # Gemini Enterprise Agent Platform & Google Cloud Vertex AI
+    use_vertex_ai: bool = Field(default=True, description="Enforce Vertex AI Enterprise Agent Platform with ADC/WIF")
+    google_cloud_project: str = Field(default="atmoshield-ai-prod", description="GCP project ID for Vertex AI")
+    google_cloud_location: str = Field(
+        default="asia-south1", description="GCP Vertex AI regional endpoint (asia-south1 = Mumbai)"
+    )
+    gemini_api_key: str = Field(default="", description="Optional developer fallback API key (prohibited in prod)")
     gemini_pro_model: str = Field(default="gemini-2.5-pro", description="Multimodal deep vision model")
     gemini_flash_model: str = Field(default="gemini-2.5-flash", description="Real-time swarm orchestration model")
     gemini_flash_lite_model: str = Field(default="gemini-2.5-flash-lite", description="Telemetry ingestion model")
+    gemini_flash_live_model: str = Field(
+        default="gemini-2.5-flash-live", description="Gemini 2.5 Flash Live API model for Hologram Assistant"
+    )
 
     # Air Quality & External APIs
     google_air_quality_api_key: str = Field(default="", description="Google Maps Air Quality API Key")

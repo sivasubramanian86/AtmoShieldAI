@@ -31,6 +31,17 @@ export interface BackendHealthStatus {
   latencyMs: number;
 }
 
+export interface HologramChatResult {
+  model_used: string;
+  city: string;
+  language: string;
+  spoken_audio_script: string;
+  visual_state: 'safe' | 'warning' | 'hazard';
+  aura_color: string;
+  safe_window: string;
+  suggested_actions: string[];
+}
+
 // ============================================================================
 // Normalizers (Backend Response -> Frontend View Model)
 // ============================================================================
@@ -582,5 +593,64 @@ export class AtmoShieldApiClient {
       // Fallback
     }
     return { query, intent: 'general_air_quality' };
+  }
+
+  /**
+   * Resolve GPS coordinates to nearest airshed and retrieve diurnal forecast.
+   */
+  static async getDiurnalForecastByGps(latitude: number, longitude: number): Promise<DiurnalForecast> {
+    try {
+      const res = await fetch(`${BASE_URL}/api/v1/telemetry/gps?latitude=${latitude}&longitude=${longitude}`, {
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) {
+        const raw = await res.json();
+        return normalizeDiurnalForecast(raw, raw.city || 'Detected Location');
+      }
+    } catch {
+      // Fallback to diurnal model
+    }
+    return normalizeDiurnalForecast(null, 'Detected Location');
+  }
+
+  /**
+   * Interact with Prana 3D Hologram Live Assistant with Gemini 2.5 Flash Live API and RAG.
+   */
+  static async hologramChat(
+    query: string,
+    city: string,
+    elderMode: boolean = true,
+    language: string = 'en'
+  ): Promise<HologramChatResult> {
+    try {
+      const res = await fetch(`${BASE_URL}/api/v1/workflow/hologram/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, city, elder_mode: elderMode, language }),
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch {
+      // Fallback to local assistant logic
+    }
+    const isWalk = query.toLowerCase().includes('walk') || query.toLowerCase().includes('morning');
+    return {
+      model_used: 'gemini-2.5-flash-live (Offline Fallback)',
+      city,
+      language,
+      spoken_audio_script: isWalk
+        ? `Namaste. For ${city}, please do not take morning walks before 11:30 AM. Stagnant nocturnal smog is trapped near the ground. Your safest walk window is between 1:00 PM and 3:30 PM when solar heat lifts the inversion lid.`
+        : `Namaste. In ${city}, the winter air inversion is active today. Please remain indoors in your clean room until noon, keep windows sealed, and run your Corsi-Rosenthal filter.`,
+      visual_state: isWalk ? 'safe' : 'warning',
+      aura_color: isWalk ? '#10B981' : '#F59E0B',
+      safe_window: '12:30 PM - 03:45 PM (Convective Thermal Lift)',
+      suggested_actions: [
+        'Postpone early morning outdoor walks until after 12:30 PM.',
+        'Keep bedroom doors sealed and operate Corsi-Rosenthal DIY filter.',
+        'Wear a fitted N95 mask if outdoor transit before noon is unavoidable.',
+      ],
+    };
   }
 }

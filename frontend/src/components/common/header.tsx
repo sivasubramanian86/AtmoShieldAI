@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Menu,
   Activity,
@@ -9,8 +9,11 @@ import {
   ShieldCheck,
   PhoneCall,
   Languages,
+  MapPin,
+  Sparkles,
+  Loader2,
 } from 'lucide-react';
-import { BackendHealthStatus } from '../../services/api-client';
+import { AtmoShieldApiClient, BackendHealthStatus } from '../../services/api-client';
 import { CITIES_CATALOG } from '../../types/cities';
 import { useTranslation } from '../../i18n';
 import { SupportedLanguage } from '../../i18n/types';
@@ -25,6 +28,7 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onOpenTestModal: () => void;
   onToggleMobileMenu?: () => void;
+  onOpenHologram?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -37,8 +41,38 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleTheme,
   onOpenTestModal,
   onToggleMobileMenu,
+  onOpenHologram,
 }) => {
   const { t, language, setLanguage, languages } = useTranslation();
+  const [gpsDetecting, setGpsDetecting] = useState(false);
+
+  const handleGpsDetect = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      alert('Geolocation is not supported by your browser.');
+      return;
+    }
+    setGpsDetecting(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const forecast = await AtmoShieldApiClient.getDiurnalForecastByGps(
+            pos.coords.latitude,
+            pos.coords.longitude
+          );
+          if (forecast && forecast.city) {
+            onCityChange(forecast.city);
+          }
+        } finally {
+          setGpsDetecting(false);
+        }
+      },
+      (err) => {
+        setGpsDetecting(false);
+        alert(`Location detection failed: ${err.message}. Using current city.`);
+      },
+      { timeout: 8000 }
+    );
+  };
 
   const getAqiColor = (aqi: number) => {
     if (aqi <= 50) return 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800';
@@ -123,6 +157,21 @@ export const Header: React.FC<HeaderProps> = ({
                 ))}
               </optgroup>
             </select>
+
+            {/* GPS Auto-Detect Location Button */}
+            <button
+              onClick={handleGpsDetect}
+              disabled={gpsDetecting}
+              className="p-1.5 rounded-xl bg-slate-100 dark:bg-smog-800 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 border border-slate-300 dark:border-smog-700 transition flex items-center gap-1 text-[11px] font-semibold"
+              title="Detect my GPS coordinates & nearest airshed"
+            >
+              {gpsDetecting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-500" />
+              ) : (
+                <MapPin className="h-3.5 w-3.5 text-cyan-500" />
+              )}
+              <span className="hidden xl:inline">GPS</span>
+            </button>
           </div>
         </div>
 
@@ -175,6 +224,18 @@ export const Header: React.FC<HeaderProps> = ({
               ))}
             </select>
           </div>
+
+          {/* Prana 3D Hologram Assistant Trigger */}
+          {onOpenHologram && (
+            <button
+              onClick={onOpenHologram}
+              className="flex items-center gap-1.5 bg-gradient-to-r from-cyan-500 via-indigo-600 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm transition active:scale-95 border border-cyan-400/30"
+              title="Open Prana 3D Hologram Elder Assistant (Gemini 2.5 Flash Live)"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-cyan-200 animate-pulse" />
+              <span className="hidden sm:inline">Prana 3D</span>
+            </button>
+          )}
 
           {/* QA Gates Audit Button */}
           <button

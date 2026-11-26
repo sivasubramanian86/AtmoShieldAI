@@ -1,8 +1,6 @@
 """Integration tests for multi-agent swarm orchestration and supervisor DAG."""
 
-import sys
 from datetime import UTC
-from types import ModuleType
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -314,16 +312,14 @@ async def test_gemini_service_live_api_mock() -> None:
     """Verify live API call path across Tier 1, 2, and 3."""
     gemini = GeminiService()
     gemini._settings.gemini_api_key = "mock_live_api_key"
+    gemini._settings.use_vertex_ai = False
 
-    # Mock google.genai module in sys.modules
-    mock_genai_mod = ModuleType("google.genai")
     mock_client_instance = MagicMock()
     mock_response = MagicMock()
     mock_response.text = "Live model generation result."
     mock_client_instance.models.generate_content.return_value = mock_response
-    mock_genai_mod.Client = MagicMock(return_value=mock_client_instance)  # type: ignore[attr-defined]
 
-    with patch.dict(sys.modules, {"google.genai": mock_genai_mod}):
+    with patch("google.genai.Client", return_value=mock_client_instance):
         # Tier 1 call
         res_t1 = await gemini.generate_response("deep analysis prompt", tier=1)
         assert res_t1 == "Live model generation result."
@@ -337,3 +333,4 @@ async def test_gemini_service_live_api_mock() -> None:
         assert res_t3 == "Live model generation result."
 
     gemini._settings.gemini_api_key = ""
+    gemini._settings.use_vertex_ai = True
