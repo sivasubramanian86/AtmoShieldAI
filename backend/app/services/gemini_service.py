@@ -220,7 +220,7 @@ class GeminiService:
                             break
                 return pcm_chunks
 
-            chunks = await asyncio.wait_for(_stream_audio(), timeout=12.0)
+            chunks = await asyncio.wait_for(_stream_audio(), timeout=30.0)
             if chunks:
                 all_pcm = b"".join(chunks)
                 wav_buf = io.BytesIO()
@@ -231,7 +231,11 @@ class GeminiService:
                     wf.writeframes(all_pcm)
                 return base64.b64encode(wav_buf.getvalue()).decode("utf-8")
         except Exception as exc:
-            _LOGGER.info("Gemini Live Native Audio generation unavailable (%s); falling back to client synthesis.", exc)
+            _LOGGER.warning(
+                "Gemini Live Native Audio generation unavailable (%s: %s); falling back to client synthesis.",
+                type(exc).__name__,
+                exc,
+            )
         return ""
 
     async def generate_hologram_elder_guidance(
@@ -271,7 +275,10 @@ class GeminiService:
             f"Ground your advice in this verified science: {grounding}"
         )
 
-        prompt = f"City: {city}. Elder guidance requested: {query}. Respond in clear spoken style for language code '{language}'."
+        prompt = (
+            f"City: {city}. Elder guidance requested: {query}. Respond in clear spoken style for language code '{language}'. "
+            "Keep it to 2 concise, compassionate spoken sentences (max 45 words) suitable for an elderly grandparent."
+        )
 
         raw_response = await self.generate_response(prompt, system_instruction=system_instruction, tier=2)
 

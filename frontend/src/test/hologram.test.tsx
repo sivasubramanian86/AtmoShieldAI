@@ -141,4 +141,56 @@ describe('Prana 3D Hologram Assistant Component Suite', () => {
     fireEvent.click(personaBtn);
     expect(screen.getByText(/🎙️ AOEDE/)).toBeDefined();
   });
+
+  it('plays native audio via HTML5 Audio when audio_base64 is returned', async () => {
+    const handleClose = vi.fn();
+    const playMock = vi.fn().mockResolvedValue(undefined);
+    let capturedSrc = '';
+
+    class MockAudio {
+      src = '';
+      play = playMock;
+      pause = vi.fn();
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(src: string) {
+        this.src = src;
+        capturedSrc = src;
+      }
+    }
+    (window as any).Audio = MockAudio;
+    (globalThis as any).Audio = MockAudio;
+
+    vi.spyOn(AtmoShieldApiClient, 'hologramChat').mockResolvedValueOnce({
+      model_used: 'gemini-live-2.5-flash-native-audio',
+      city: 'New Delhi',
+      language: 'en',
+      spoken_audio_script: 'Grandpa, please stay inside until afternoon convection.',
+      audio_base64: 'UklGRiQAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
+      visual_state: 'safe',
+      aura_color: '#10b981',
+      safe_window: '12:30 PM - 03:30 PM',
+      suggested_actions: ['Delay outdoor walk'],
+    });
+
+    render(
+      <I18nProvider>
+        <PranaHologramAssistant
+          city="New Delhi"
+          isOpen={true}
+          onClose={handleClose}
+        />
+      </I18nProvider>
+    );
+
+    const askBtn = screen.getByText('Morning Walk Safety');
+    fireEvent.click(askBtn);
+
+    await waitFor(() => {
+      expect(capturedSrc).toBe(
+        'data:audio/wav;base64,UklGRiQAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='
+      );
+      expect(playMock).toHaveBeenCalled();
+    });
+  });
 });

@@ -216,7 +216,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   // Real PCM audio waveform playback for Gemini Live Native Audio (24kHz mono WAV)
   const playAudioBase64 = (base64Data: string): boolean => {
     try {
-      if (!base64Data || base64Data.trim() === '' || base64Data.length < 500) {
+      if (!base64Data || base64Data.trim() === '' || base64Data.length < 32) {
         return false;
       }
       if (liveAudioRef.current) {

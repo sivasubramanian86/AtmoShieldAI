@@ -630,7 +630,7 @@ export class AtmoShieldApiClient {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query, city, elder_mode: elderMode, language, voice_persona: voicePersona }),
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(45000),
       });
       if (res.ok) {
         return await res.json();

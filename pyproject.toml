@@ -56,6 +56,7 @@ markers = [
     "unit: Unit tests focusing on isolated algorithms, domain logic, and models",
     "integration: Integration tests verifying agent mesh communication and API routes",
     "e2e: End-to-end tests validating complete lifecycle workflows from intake to receipt",
+    "live: Live cloud environment integration tests requiring GCP ADC credentials",
 ]
 filterwarnings = [
     "ignore::DeprecationWarning",
