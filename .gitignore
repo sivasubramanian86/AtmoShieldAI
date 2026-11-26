@@ -101,3 +101,5 @@ scratch/
 *.wav
 *.mp3
 !frontend/public/favicon.ico
+
+.projectmem/

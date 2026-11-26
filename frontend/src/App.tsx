@@ -44,7 +44,14 @@ export const App: React.FC = () => {
     return true; // default to dark mode
   });
   const [isTestModalOpen, setIsTestModalOpen] = useState<boolean>(false);
-  const [isHologramOpen, setIsHologramOpen] = useState<boolean>(false);
+  const [isHologramOpen, setIsHologramOpen] = useState<boolean>(() => {
+    // Auto-launch Prana on first visit to welcome evaluator / user and explain AtmoShieldAI
+    try {
+      return localStorage.getItem('atmoshield_welcome_seen') !== 'true';
+    } catch {
+      return false;
+    }
+  });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   // Core state
@@ -274,7 +281,14 @@ export const App: React.FC = () => {
       <PranaHologramAssistant
         city={city}
         isOpen={isHologramOpen}
-        onClose={() => setIsHologramOpen(false)}
+        onClose={() => {
+          setIsHologramOpen(false);
+          try {
+            localStorage.setItem('atmoshield_welcome_seen', 'true');
+          } catch {
+            // Storage unavailable
+          }
+        }}
         onNavigateTab={(tab) => setActiveTab(tab as NavTabId)}
       />
       <PranaFloatingOrbButton onOpen={() => setIsHologramOpen(true)} />

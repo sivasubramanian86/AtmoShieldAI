@@ -64,6 +64,11 @@ const BCP47_MAP: Record<string, string> = {
 
 export const PRANA_ELDER_QUICK_PROMPTS = [
   {
+    icon: '🛡️',
+    title: 'What is AtmoShieldAI?',
+    prompt: 'What is AtmoShieldAI and how does diurnal temperature inversion protection work?',
+  },
+  {
     icon: '👴',
     title: 'Morning Walk Safety',
     prompt: 'When is it safe for an elder with heart or lung sensitivity to go for an outdoor walk today?',
@@ -150,7 +155,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
         {
           id: 'welcome',
           sender: 'prana',
-          text: `Namaste! I am Prana, your 3D Holographic Air Shield Assistant powered by Gemini 2.5 Flash Live on Vertex AI. I guide elders and families in ${city} through winter temperature inversions. How can I help you breathe easier today?`,
+          text: `Namaste! Welcome to AtmoShieldAI. 🛡️\n\nI am Prana, your 3D Holographic Clean-Air Assistant powered by Gemini 2.5 Flash Live on Google Cloud Vertex AI.\n\nDuring northern India's winter months in ${city}, nocturnal temperature inversions trap toxic PM2.5 smog near the ground. AtmoShieldAI forecasts exactly when the daytime solar lid opens, and optimizes your family's routines into clean convective air windows.\n\nI am glad to help your family and elders breathe safely. Ask me anything below, or click any prompt to begin!`,
           visualState: 'safe',
           safeWindow: '12:30 PM - 03:45 PM',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

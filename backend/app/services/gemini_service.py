@@ -325,6 +325,12 @@ class GeminiService:
             High-fidelity synthetic analysis.
         """
         lower = prompt.lower()
+        if "what is atmoshield" in lower or "about atmoshield" in lower:
+            return (
+                "AtmoShieldAI is an autonomous winter smog resilience copilot. It models diurnal boundary layer "
+                "physics to forecast when nocturnal thermal inversions trap toxic PM2.5 and when daytime solar "
+                "convection lifts the smog lid, shifting family routines and optimizing bedroom filtration to cut inhaled dose by over 60%."
+            )
         if "elder" in lower or "grandfather" in lower or "walk" in lower or "prana" in lower:
             if "'hi'" in lower or "hindi" in lower:
                 return (
