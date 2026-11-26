@@ -211,8 +211,9 @@ class GeminiService:
                 + clean_text[:600]
             )
 
+            pcm_chunks: list[bytes] = []
+
             async def _attempt_connect_and_stream() -> list[bytes]:
-                pcm_chunks: list[bytes] = []
                 async with client.aio.live.connect(
                     model=self._settings.gemini_flash_live_model, config=config
                 ) as session:
@@ -227,15 +228,23 @@ class GeminiService:
                             break
                 return pcm_chunks
 
-            # Try up to 2 connection attempts with 12s timeout to survive handshake jitter
+            # Try up to 2 connection attempts with 25s timeout to stream full 24kHz audio
             chunks: list[bytes] = []
             for attempt in range(1, 3):
                 try:
-                    chunks = await asyncio.wait_for(_attempt_connect_and_stream(), timeout=12.0)
+                    chunks = await asyncio.wait_for(_attempt_connect_and_stream(), timeout=25.0)
                     break
                 except Exception as stream_err:
-                    _LOGGER.info("Vertex AI Live audio stream attempt %d failed (%s); retrying.", attempt, stream_err)
+                    err_repr = str(stream_err) or type(stream_err).__name__
+                    _LOGGER.info(
+                        "Vertex AI Live audio stream attempt %d failed (%s); retrying.",
+                        attempt,
+                        err_repr,
+                    )
                     if attempt == 2:
+                        if pcm_chunks:
+                            chunks = pcm_chunks
+                            break
                         raise stream_err
                     await asyncio.sleep(0.4)
 
@@ -315,7 +324,7 @@ class GeminiService:
 
         prompt = (
             f"City: {city}. Elder guidance requested: {query}. Respond in clear spoken style for language code '{language}'. "
-            "Keep it to 2 concise, compassionate spoken sentences (max 45 words) suitable for an elderly grandparent."
+            "Keep it to 2 concise, compassionate spoken sentences (max 30 words) suitable for an elderly grandparent."
         )
 
         raw_response = await self.generate_response(prompt, system_instruction=system_instruction, tier=2)
