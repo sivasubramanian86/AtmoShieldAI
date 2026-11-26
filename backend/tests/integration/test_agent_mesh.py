@@ -24,6 +24,7 @@ from backend.app.models.domain.iaq import IAQAuditRequest
 from backend.app.models.domain.routine import ActivityType, DailyActivity
 from backend.app.models.domain.telemetry import AQILevel, DiurnalForecast, HourlyTelemetry
 from backend.app.services.gemini_service import GeminiService
+from backend.app.services.telemetry_service import TelemetryService
 
 
 @pytest.fixture
@@ -261,6 +262,29 @@ async def test_supervisor_router_workflow(
     assert router.triage_intent("How do I build a Corsi-Rosenthal filter in my bedroom?") == "iaq_audit"
     assert router.triage_intent("Show my verified impact receipt and saved dose") == "receipt_verification"
     assert router.triage_intent("What is the air quality outside today?") == "general_advisory"
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_chrono_routine_agent_with_adk_and_rag(
+    test_household: FamilyProfile, test_activities: list[DailyActivity]
+) -> None:
+    """Verify ChronoRoutineAgent invokes ADK Agent with Agentic RAG grounding."""
+    chrono = ChronoRoutineAgent()
+    telemetry = TelemetryService()
+    forecast = telemetry.generate_diurnal_forecast(test_household.city)
+
+    plan = await chrono.optimize_routine_with_adk_agent(
+        family=test_household,
+        activities=test_activities,
+        forecast=forecast,
+    )
+    assert plan.family_id == test_household.id
+    assert len(plan.activities) == len(test_activities)
+    assert plan.total_dosage_avoided_ug > 0.0
+    shifted = [a for a in plan.activities if a.original_hour != a.recommended_hour]
+    assert len(shifted) > 0
+    assert len(shifted[0].rationale) > 20
 
 
 @pytest.mark.integration

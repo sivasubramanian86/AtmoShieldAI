@@ -4,11 +4,22 @@ from backend.app.models.domain.family import CohortType, FamilyProfile, MaskType
 from backend.app.models.domain.routine import DailyActivity, OptimizedActivity, RoutineOptimizationPlan
 from backend.app.models.domain.telemetry import DiurnalForecast
 from backend.app.services.cigarette_service import calculate_cigarettes_from_mass
+from backend.app.services.gemini_service import GeminiService, get_gemini_service
 from backend.app.services.inhalation_service import calculate_avoided_dose
+from backend.app.services.rag_service import AgenticRagEngine, get_rag_engine
 
 
 class ChronoRoutineAgent:
     """Synchronizes family outdoor and commute schedules into diurnal clean-air valleys."""
+
+    def __init__(
+        self,
+        gemini_service: GeminiService | None = None,
+        rag_engine: AgenticRagEngine | None = None,
+    ) -> None:
+        """Initialize ChronoRoutineAgent with optional Gemini and RAG dependencies."""
+        self._gemini = gemini_service or get_gemini_service()
+        self._rag = rag_engine or get_rag_engine()
 
     @staticmethod
     def _find_best_valley_hour(forecast: DiurnalForecast, fallback_hour: int) -> int:
@@ -101,3 +112,57 @@ class ChronoRoutineAgent:
             total_dosage_avoided_ug=round(total_dosage_avoided, 4),
             equivalent_cigarettes_avoided=cigs_avoided,
         )
+
+    async def optimize_routine_with_adk_agent(
+        self,
+        family: FamilyProfile,
+        activities: list[DailyActivity],
+        forecast: DiurnalForecast,
+    ) -> RoutineOptimizationPlan:
+        """Optimize daily household activities using Agentic RAG and Vertex AI Gemini inference.
+
+        Args:
+            family: Target FamilyProfile.
+            activities: List of scheduled activities.
+            forecast: 24-hour diurnal air quality forecast.
+
+        Returns:
+            RoutineOptimizationPlan with AI-synthesized clinical rationales grounded in RAG.
+        """
+        plan = self.optimize_routine(family, activities, forecast)
+        member_map = {m.id: m for m in family.members}
+        updated_activities: list[OptimizedActivity] = []
+
+        for item in plan.activities:
+            if item.original_hour != item.recommended_hour:
+                member = member_map.get(item.member_id)
+                member_desc = (
+                    f"{member.name} ({member.cohort.value}, conditions: {[c.value for c in member.conditions]})"
+                    if member
+                    else "Family member"
+                )
+                chunks = self._rag.retrieve(f"{item.activity_name} {member_desc} inversion diurnal window", top_k=2)
+                grounding = " ".join([c["content"] for c in chunks])
+
+                system_instruction = (
+                    "You are the Google ADK Chrono-Optimization Agent in AtmoShieldAI. "
+                    "Provide a concise 1-sentence clinical rationale explaining why this task was shifted "
+                    "from morning inversion to afternoon convective lift. "
+                    f"Ground your rationale in: {grounding}"
+                )
+                prompt = (
+                    f"Member: {member_desc}. Task: '{item.activity_name}' scheduled at {item.original_hour}:00 "
+                    f"(PM2.5 {item.baseline_pm25} ug/m3) shifted to {item.recommended_hour}:00 "
+                    f"(PM2.5 {item.mitigated_pm25} ug/m3) with {item.recommended_mask.value}."
+                )
+                try:
+                    ai_rationale = await self._gemini.generate_response(
+                        prompt, system_instruction=system_instruction, tier=1
+                    )
+                    if ai_rationale and len(ai_rationale.strip()) > 10:
+                        item = item.model_copy(update={"rationale": ai_rationale.strip()})
+                except Exception:
+                    pass
+            updated_activities.append(item)
+
+        return plan.model_copy(update={"activities": updated_activities})

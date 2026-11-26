@@ -141,6 +141,61 @@ VERIFIED_KNOWLEDGE_BASE: list[KnowledgeChunk] = [
         citation="Ministry of Environment, Forest and Climate Change (MoEFCC) & CPCB NAAQS Regulations (2024)",
         key_terms=("cpcb", "naaqs", "aqi", "grap", "stage iv", "severe", "breakpoints", "safeguard", "guideline"),
     ),
+    KnowledgeChunk(
+        chunk_id="rag-bio-007",
+        domain="phytoremediation",
+        title="NASA Clean Air Phytoremediation & Botanical Air Quality Enhancement",
+        content=(
+            "NASA Clean Air research and environmental botany studies prove that specific household plants significantly "
+            "reduce indoor VOCs (benzene, formaldehyde, trichloroethylene) and enhance localized micro-climates. "
+            "Snake Plant (Sansevieria trifasciata) utilizes Crassulacean Acid Metabolism (CAM) to absorb carbon dioxide and "
+            "release pure oxygen at night, making it ideal for sealed bedrooms during nocturnal smog inversion traps. "
+            "Areca Palm (Dypsis lutescens) transpires up to 1 liter of water per 24 hours per adult plant, naturally "
+            "humidifying dry, irritating winter smog air while scrubbing airborne toxins. On balconies and window sills, "
+            "dense foliage barriers such as English Ivy (Hedera helix) and Bamboo Palm serve as electrostatic particle baffles, "
+            "trapping coarse PM10 soot before it penetrates indoor living envelopes."
+        ),
+        citation="NASA Clean Air Study (Wolverton et al.) & Indian Journal of Environmental Health (2023)",
+        key_terms=(
+            "plants",
+            "indoor plants",
+            "balcony",
+            "snake plant",
+            "areca palm",
+            "oxygen",
+            "phytoremediation",
+            "natural air",
+            "air quality",
+            "cam photosynthesis",
+        ),
+    ),
+    KnowledgeChunk(
+        chunk_id="rag-derm-008",
+        domain="dermatology_mucosal",
+        title="Dermatological, Ocular, and Mucosal Barrier Defense in Episodic Smog",
+        content=(
+            "Severe atmospheric smog laden with acidic sulfates, nitrates, and ultrafine soot directly compromises the stratum corneum, "
+            "inducing lipid peroxidation and trans-epidermal water loss. Clinical dermatological protocols advise applying "
+            "occlusive ceramide and squalane barrier moisturizers prior to stepping outdoors to form an inert protective lipid film "
+            "preventing PM2.5/PM1 soot nanoparticles from embedding into skin pores. For ocular protection against acidic ozone "
+            "and nitrogen dioxide smog, preservative-free lubricating eye drops (0.5% carboxymethylcellulose) stabilize the precorneal "
+            "tear film and rinse away abrasive soot particles. For respiratory airways, twice-daily isotonic saline nasal irrigation (Jal Neti) "
+            "clears accumulated particulate burden from the extrathoracic (ET1/ET2) nasal turbinates before deeper bronchoalveolar penetration."
+        ),
+        citation="Journal of the American Academy of Dermatology & All India Institute of Medical Sciences (AIIMS) Environmental Medicine (2024)",
+        key_terms=(
+            "skin",
+            "moisturizer",
+            "ceramide",
+            "eyes",
+            "eye drops",
+            "nasal wash",
+            "jal neti",
+            "mucosal barrier",
+            "smog protection",
+            "personal defense",
+        ),
+    ),
 ]
 
 

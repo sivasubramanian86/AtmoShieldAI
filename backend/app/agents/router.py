@@ -33,7 +33,7 @@ class SupervisorRouterAgent:
         self._telemetry = telemetry_service or TelemetryService()
         self._sentinel = SentinelForecasterAgent(self._telemetry)
         self._vulnerability = VulnerabilityCopilotAgent()
-        self._chrono = ChronoRoutineAgent()
+        self._chrono = ChronoRoutineAgent(gemini_service=self._gemini)
         self._iaq_physicist = IndoorIAQPhysicistAgent(self._gemini)
         self._impact_ledger = DeterministicImpactLedgerAgent()
 
@@ -63,8 +63,8 @@ class SupervisorRouterAgent:
         forecast = self._sentinel.get_forecast(family.city)
         vuln_weight = self._vulnerability.calculate_household_vulnerability(family)
 
-        # Step 2: Chrono-optimize routines
-        plan = self._chrono.optimize_routine(family, activities, forecast)
+        # Step 2: Chrono-optimize routines with ADK Agent and RAG grounding
+        plan = await self._chrono.optimize_routine_with_adk_agent(family, activities, forecast)
 
         # Step 3: IAQ optimization if requested
         iaq_rec: IAQRecommendation | None = None

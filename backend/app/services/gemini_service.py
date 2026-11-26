@@ -354,6 +354,12 @@ class GeminiService:
                 "Recommended mitigation: DIY Corsi-Rosenthal Box (4x MERV-13 filters with 15-inch shroud) "
                 "delivering 320 CFM CADR at ~3,200 INR with twice-daily wet electrostatic mopping."
             )
+        if any(w in lower for w in ["plant", "skin", "moisturizer", "eye", "neti", "protect", "natural"]):
+            return (
+                "Holistic Smog Bio-Defense: (1) Place Snake Plants in sealed bedrooms for nocturnal CAM oxygenation and Areca Palms for living room humidity; "
+                "(2) Apply ceramide barrier moisturizer before stepping out to seal skin pores against acidic PM2.5; "
+                "(3) Use preservative-free lubricating eye drops and post-exposure saline nasal irrigation (Jal Neti) to clear extrathoracic particulate burden."
+            )
         return (
             "AtmoShieldAI Guardian Sentinel: Telemetry verified. Inversion trapping active. "
             "All exposure values validated against deterministic ICRP and Berkeley Earth models."

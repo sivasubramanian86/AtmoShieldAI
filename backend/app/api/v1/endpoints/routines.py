@@ -52,7 +52,7 @@ async def optimize_routines(
         )
 
     forecast = telemetry.generate_diurnal_forecast(family.city)
-    plan = _chrono.optimize_routine(
+    plan = await _chrono.optimize_routine_with_adk_agent(
         family=family,
         activities=request.activities,
         forecast=forecast,

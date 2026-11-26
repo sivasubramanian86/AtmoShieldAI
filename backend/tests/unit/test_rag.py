@@ -55,3 +55,20 @@ async def test_rag_retrieval_fallback() -> None:
     results = engine.retrieve("xyz12345nonexistenttoken987654321", top_k=1)
     assert len(results) == 1
     assert results[0]["relevance_score"] == 1.0
+
+
+@pytest.mark.asyncio
+async def test_rag_retrieval_phytoremediation_and_dermatology() -> None:
+    """Verify retrieval of phytoremediation plants and skin/mucosal barrier protection."""
+    engine = AgenticRagEngine()
+    bio_results = engine.retrieve("snake plant areca palm nocturnal oxygen CAM", domain="phytoremediation", top_k=1)
+    assert len(bio_results) == 1
+    assert "NASA Clean Air" in bio_results[0]["title"]
+    assert "Sansevieria" in bio_results[0]["content"]
+
+    derm_results = engine.retrieve(
+        "ceramide moisturizer eye drops jal neti mucosal", domain="dermatology_mucosal", top_k=1
+    )
+    assert len(derm_results) == 1
+    assert "Dermatological" in derm_results[0]["title"]
+    assert "ceramide" in derm_results[0]["content"]

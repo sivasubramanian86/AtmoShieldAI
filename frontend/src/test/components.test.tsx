@@ -8,7 +8,13 @@ import { FAQView } from '../components/views/faq-view';
 import { EmergencyGuideView } from '../components/views/emergency-guide-view';
 import { SettingsView } from '../components/views/settings-view';
 import { QATestRunnerModal } from '../components/views/qa-test-runner-modal';
-import { MOCK_FAMILY_PROFILE } from '../services/mock-data';
+import { HolisticBioDefenseGuide } from '../components/common/holistic-bio-defense-guide';
+import { TodayFamilyShieldView } from '../components/views/today-family-shield-view';
+import {
+  MOCK_FAMILY_PROFILE,
+  MOCK_DIURNAL_FORECAST,
+  MOCK_ROUTINE_PLAN,
+} from '../services/mock-data';
 
 describe('Frontend UI Views & Common Components Suite', () => {
   it('renders Header with AQI metrics, location selector, and triggers callbacks', () => {
@@ -171,5 +177,52 @@ describe('Frontend UI Views & Common Components Suite', () => {
     // After async verification completes
     const allPassedIndicator = await screen.findByText(/6 \/ 6 Gates Verified/);
     expect(allPassedIndicator).toBeDefined();
+  });
+
+  it('renders HolisticBioDefenseGuide with phytoremediation plants and dermatological protection', () => {
+    render(
+      <I18nProvider>
+        <HolisticBioDefenseGuide city="New Delhi" />
+      </I18nProvider>
+    );
+
+    expect(screen.getByText('Natural Air & Holistic Smog Shield')).toBeDefined();
+    expect(screen.getByText(/Snake Plant/)).toBeDefined();
+    expect(screen.getByText(/Areca Palm/)).toBeDefined();
+
+    // Switch to Dermatology tab
+    const dermTab = screen.getByText('2. Skin Barrier Moisturizers');
+    fireEvent.click(dermTab);
+    expect(screen.getByText('1. Occlusive Ceramide Barrier')).toBeDefined();
+
+    // Switch to Eyes & Nasal tab
+    const airwayTab = screen.getByText('3. Eyes & Nasal Saline Rinse');
+    fireEvent.click(airwayTab);
+    expect(screen.getByText(/Ocular Smog Rinse/)).toBeDefined();
+  });
+
+  it('renders TodayFamilyShieldView with Prana Spoken Voice Briefing bar', () => {
+    const handleNav = vi.fn();
+    const handleOpenHolo = vi.fn();
+
+    render(
+      <I18nProvider>
+        <TodayFamilyShieldView
+          forecast={MOCK_DIURNAL_FORECAST}
+          family={MOCK_FAMILY_PROFILE}
+          plan={MOCK_ROUTINE_PLAN}
+          onNavigateTab={handleNav}
+          city="New Delhi"
+          onOpenHologram={handleOpenHolo}
+        />
+      </I18nProvider>
+    );
+
+    expect(screen.getByText('Prana Spoken Voice Briefing')).toBeDefined();
+    expect(screen.getByText('Natural Air & Holistic Smog Shield')).toBeDefined();
+    expect(screen.getByText('Open 3D Hologram Assistant')).toBeDefined();
+
+    fireEvent.click(screen.getByText('Open 3D Hologram Assistant'));
+    expect(handleOpenHolo).toHaveBeenCalledTimes(1);
   });
 });

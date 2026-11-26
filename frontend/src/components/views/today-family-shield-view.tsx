@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldAlert,
   Sun,
@@ -14,9 +14,15 @@ import {
   Check,
   Heart,
   CheckCircle2,
+  Volume2,
+  VolumeX,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import { DiurnalForecast, FamilyProfile, NavTabId, RoutineOptimizationPlan } from '../../types';
 import { useTranslation } from '../../i18n';
+import { AtmoShieldApiClient } from '../../services/api-client';
+import { HolisticBioDefenseGuide } from '../common/holistic-bio-defense-guide';
 
 interface TodayFamilyShieldViewProps {
   forecast: DiurnalForecast;
@@ -24,6 +30,7 @@ interface TodayFamilyShieldViewProps {
   plan: RoutineOptimizationPlan;
   onNavigateTab: (tab: NavTabId) => void;
   city: string;
+  onOpenHologram?: () => void;
 }
 
 export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
@@ -32,10 +39,103 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
   plan,
   onNavigateTab,
   city,
+  onOpenHologram,
 }) => {
   const { t } = useTranslation();
   const [copiedShare, setCopiedShare] = useState(false);
   const [syncedCal, setSyncedCal] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleToggleDailyAudioBriefing = async () => {
+    if (isPlayingAudio) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      setIsPlayingAudio(false);
+      return;
+    }
+
+    setAudioLoading(true);
+    try {
+      const res = await AtmoShieldApiClient.hologramChat(
+        `Please give today's morning atmospheric inversion briefing and elder outdoor safety window for ${city}.`,
+        city,
+        true,
+        'en',
+        'kore'
+      );
+
+      if (res.audio_base64 && res.audio_base64.length > 32) {
+        const audio = new Audio(`data:audio/wav;base64,${res.audio_base64}`);
+        audioRef.current = audio;
+        setIsPlayingAudio(true);
+        audio.onended = () => {
+          setIsPlayingAudio(false);
+          audioRef.current = null;
+        };
+        audio.onerror = () => {
+          setIsPlayingAudio(false);
+          audioRef.current = null;
+        };
+        await audio.play();
+      } else if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(res.spoken_audio_script);
+        utterance.rate = 0.95;
+        utterance.onstart = () => setIsPlayingAudio(true);
+        utterance.onend = () => setIsPlayingAudio(false);
+        utterance.onerror = () => setIsPlayingAudio(false);
+        window.speechSynthesis.speak(utterance);
+      }
+    } catch {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        const fallbackText = `Namaste. In ${city}, the winter air inversion is active today. Please remain indoors in your clean room until noon, keep windows sealed, and run your Corsi-Rosenthal filter.`;
+        const utterance = new SpeechSynthesisUtterance(fallbackText);
+        utterance.onstart = () => setIsPlayingAudio(true);
+        utterance.onend = () => setIsPlayingAudio(false);
+        window.speechSynthesis.speak(utterance);
+      }
+    } finally {
+      setAudioLoading(false);
+    }
+  };
+
+  // Clean up audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  // One-time auto voice briefing on first user interaction (without popping open modal)
+  useEffect(() => {
+    try {
+      const hasAutoPlayed = sessionStorage.getItem('atmoshield_welcome_audio_played');
+      if (!hasAutoPlayed) {
+        const handleFirstInteraction = () => {
+          sessionStorage.setItem('atmoshield_welcome_audio_played', 'true');
+          handleToggleDailyAudioBriefing();
+          window.removeEventListener('pointerdown', handleFirstInteraction);
+        };
+        window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
+        return () => window.removeEventListener('pointerdown', handleFirstInteraction);
+      }
+    } catch {
+      // Storage unavailable
+    }
+  }, [city]);
 
   const handleShareWhatsApp = () => {
     const text = `🛡️ AtmoShield Family Update for ${city}:\n⚠️ Morning smog lid active (AQI 485). Keep windows closed!\n☀️ SAFE PLAY WINDOW: 12:15 PM - 3:45 PM (AQI drops to ~92). Kids recess & elders walk safe during this sunshine window.\n💪 Today our family saved 8,432 µg smog (17.4 cigarettes equivalent avoided)!`;
@@ -153,6 +253,66 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 1.5 Ambient Prana Spoken Voice Briefing Controller */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-cyan-950/80 border border-emerald-500/30 p-4 sm:p-5 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <button
+            onClick={handleToggleDailyAudioBriefing}
+            disabled={audioLoading}
+            className={`p-3.5 rounded-2xl font-bold flex items-center justify-center transition-all shadow-md ${
+              isPlayingAudio
+                ? 'bg-rose-500 hover:bg-rose-600 text-white animate-pulse'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 hover:scale-105 active:scale-95'
+            }`}
+            title={isPlayingAudio ? 'Stop Spoken Audio' : 'Play Prana Spoken Audio Briefing'}
+            aria-label="Toggle Prana Audio Briefing"
+          >
+            {audioLoading ? (
+              <RefreshCw className="h-5 w-5 animate-spin" />
+            ) : isPlayingAudio ? (
+              <VolumeX className="h-5 w-5" />
+            ) : (
+              <Volume2 className="h-5 w-5" />
+            )}
+          </button>
+
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs sm:text-sm font-bold tracking-wide flex items-center gap-1.5">
+                <span>🎙️</span>
+                <span>Prana Spoken Voice Briefing</span>
+              </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300 border border-emerald-600/40">
+                Gemini 2.5 Flash Live • Vertex AI
+              </span>
+              {isPlayingAudio && (
+                <div className="flex items-center gap-1 ml-1 text-emerald-400">
+                  <span className="inline-block w-1 h-3 bg-emerald-400 rounded-full animate-pulse" />
+                  <span className="inline-block w-1 h-4 bg-emerald-400 rounded-full animate-pulse [animation-delay:0.15s]" />
+                  <span className="inline-block w-1 h-2 bg-emerald-400 rounded-full animate-pulse [animation-delay:0.3s]" />
+                  <span className="text-[10px] font-mono text-emerald-300 font-bold ml-1">AUDIO PLAYING</span>
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+              {isPlayingAudio
+                ? `Speaking winter inversion and elder outdoor safety window for ${city}...`
+                : `Hear today's live spoken air quality advice & diurnal safe window without leaving this dashboard.`}
+            </p>
+          </div>
+        </div>
+
+        {onOpenHologram && (
+          <button
+            onClick={onOpenHologram}
+            className="self-end sm:self-auto text-xs font-semibold text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-400 bg-emerald-950/40 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Open 3D Hologram Assistant</span>
+          </button>
+        )}
       </div>
 
       {/* 2. Plain-English Top Metrics (For any parent or elder) */}
@@ -357,6 +517,9 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 3.5 Holistic Bio-Shield & Natural Air Quality Guide */}
+      <HolisticBioDefenseGuide city={city} />
 
       {/* 4. Action Shortcuts & Interventions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
