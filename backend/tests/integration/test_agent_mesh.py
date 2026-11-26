@@ -292,6 +292,7 @@ async def test_chrono_routine_agent_with_adk_and_rag(
 async def test_gemini_service_resilience() -> None:
     """Verify Gemini service multi-tier routing and circuit breaker."""
     gemini = GeminiService()
+    gemini.trip_circuit_breaker()
 
     # Offline deterministic fallback across tiers
     resp_routine = await gemini.generate_response("optimize routine schedule", tier=2)
@@ -304,6 +305,7 @@ async def test_gemini_service_resilience() -> None:
     assert "Guardian Sentinel" in resp_general
 
     # Circuit breaker behavior
+    gemini.reset_circuit_breaker()
     assert gemini.is_circuit_broken() is False
     gemini.trip_circuit_breaker()
     assert gemini.is_circuit_broken() is True

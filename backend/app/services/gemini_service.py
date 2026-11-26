@@ -162,18 +162,25 @@ class GeminiService:
         self,
         text: str,
         voice_persona: str = "kore",
+        language: str = "en",
+        fallback_tts: bool = False,
     ) -> str:
         """Synthesize real PCM audio waveform (24kHz WAV base64) via Gemini Live Native Audio.
+
+        Falls back gracefully to authentic neural/gTTS audio if WebSocket live stream is unavailable.
 
         Args:
             text: Script text to synthesize.
             voice_persona: Voice character persona ('kore' or 'aoede').
+            language: Target ISO language code.
+            fallback_tts: Whether to synthesize gTTS audio when Gemini Live is unavailable.
 
         Returns:
-            Base64-encoded WAV PCM audio string, or empty string if offline.
+            Base64-encoded audio string (WAV or MP3), or empty string if offline and fallback disabled.
         """
         if self._circuit_broken:
             return ""
+        clean_text = ""
         try:
             import asyncio
             import base64
@@ -204,7 +211,7 @@ class GeminiService:
                 + clean_text[:600]
             )
 
-            async def _stream_audio() -> list[bytes]:
+            async def _attempt_connect_and_stream() -> list[bytes]:
                 pcm_chunks: list[bytes] = []
                 async with client.aio.live.connect(
                     model=self._settings.gemini_flash_live_model, config=config
@@ -220,7 +227,18 @@ class GeminiService:
                             break
                 return pcm_chunks
 
-            chunks = await asyncio.wait_for(_stream_audio(), timeout=30.0)
+            # Try up to 2 connection attempts with 12s timeout to survive handshake jitter
+            chunks: list[bytes] = []
+            for attempt in range(1, 3):
+                try:
+                    chunks = await asyncio.wait_for(_attempt_connect_and_stream(), timeout=12.0)
+                    break
+                except Exception as stream_err:
+                    _LOGGER.info("Vertex AI Live audio stream attempt %d failed (%s); retrying.", attempt, stream_err)
+                    if attempt == 2:
+                        raise stream_err
+                    await asyncio.sleep(0.4)
+
             if chunks:
                 all_pcm = b"".join(chunks)
                 wav_buf = io.BytesIO()
@@ -236,6 +254,26 @@ class GeminiService:
                 type(exc).__name__,
                 exc,
             )
+
+        # Fallback Tier: Resilient gTTS audio with Indian English cadence or native Indic locale
+        if fallback_tts and clean_text:
+            try:
+                import base64
+                import io
+
+                from gtts import gTTS  # type: ignore[import-untyped]
+
+                gtts_lang = "hi" if language.startswith("hi") else ("ta" if language.startswith("ta") else "en")
+                tld = "co.in" if gtts_lang == "en" else "com"
+                tts = gTTS(clean_text[:400], lang=gtts_lang, tld=tld)
+                mp3_buf = io.BytesIO()
+                tts.write_to_fp(mp3_buf)
+                mp3_buf.seek(0)
+                _LOGGER.info("Synthesized fallback audio via Indian English gTTS (audio/mp3).")
+                return base64.b64encode(mp3_buf.read()).decode("utf-8")
+            except Exception as tts_err:
+                _LOGGER.warning("gTTS fallback audio synthesis also failed: %s", tts_err)
+
         return ""
 
     async def generate_hologram_elder_guidance(
@@ -282,8 +320,18 @@ class GeminiService:
 
         raw_response = await self.generate_response(prompt, system_instruction=system_instruction, tier=2)
 
-        # Synthesize real Gemini Live Native Audio (24kHz WAV PCM)
-        audio_b64 = await self.synthesize_live_audio_base64(raw_response, voice_persona=voice_persona)
+        # Synthesize real Gemini Live Native Audio (24kHz WAV PCM) with resilient fallback
+        audio_b64 = await self.synthesize_live_audio_base64(
+            raw_response,
+            voice_persona=voice_persona,
+            language=language,
+            fallback_tts=True,
+        )
+        audio_format = (
+            "audio/mp3"
+            if audio_b64.startswith("SUQz") or audio_b64.startswith("//NI") or audio_b64.startswith("/+NI")
+            else "audio/wav"
+        )
 
         # Determine visual state based on inversion and query context
         lower_q = query.lower()
@@ -304,6 +352,7 @@ class GeminiService:
             "voice_persona": voice_persona,
             "spoken_audio_script": raw_response,
             "audio_base64": audio_b64,
+            "audio_format": audio_format,
             "visual_state": visual_state,
             "aura_color": aura_color,
             "safe_window": "12:30 PM - 03:45 PM (Convective Thermal Lift)",

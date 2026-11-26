@@ -218,8 +218,8 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
-  // Real PCM audio waveform playback for Gemini Live Native Audio (24kHz mono WAV)
-  const playAudioBase64 = (base64Data: string): boolean => {
+  // Real PCM audio waveform playback for Gemini Live Native Audio (24kHz mono WAV) or resilient MP3
+  const playAudioBase64 = (base64Data: string, format: string = 'audio/wav'): boolean => {
     try {
       if (!base64Data || base64Data.trim() === '' || base64Data.length < 32) {
         return false;
@@ -232,10 +232,20 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
       if (!AudioConstructor) {
         return false;
       }
-      const audio = new AudioConstructor(`data:audio/wav;base64,${base64Data}`);
+      const isMp3 =
+        format === 'audio/mp3' ||
+        base64Data.startsWith('SUQz') ||
+        base64Data.startsWith('//NI') ||
+        base64Data.startsWith('/+NI');
+      const mime = isMp3 ? 'audio/mp3' : 'audio/wav';
+      const audio = new AudioConstructor(`data:${mime};base64,${base64Data}`);
       liveAudioRef.current = audio;
       setIsSpeaking(true);
-      setActiveVoiceEngine(`Gemini Live Native Audio (${selectedVoicePersona.toUpperCase()})`);
+      setActiveVoiceEngine(
+        isMp3
+          ? 'Prana Neural Voice (Indian English)'
+          : `Gemini Live Native Audio (${selectedVoicePersona.toUpperCase()})`
+      );
       audio.onended = () => {
         setIsSpeaking(false);
         liveAudioRef.current = null;
@@ -429,9 +439,11 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
 
       setMessages((prev) => [...prev, pranaMsg]);
 
-      // Prioritize Gemini Live Native Audio (24kHz WAV); fallback to browser speech synthesis
+      // Prioritize Gemini Live Native Audio (24kHz WAV); fallback to resilient audio / browser synthesis
       if (speechEnabled) {
-        const played = result.audio_base64 ? playAudioBase64(result.audio_base64) : false;
+        const played = result.audio_base64
+          ? playAudioBase64(result.audio_base64, result.audio_format || 'audio/wav')
+          : false;
         if (!played) {
           speakText(result.spoken_audio_script);
         }

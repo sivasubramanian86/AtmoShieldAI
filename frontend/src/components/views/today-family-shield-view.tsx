@@ -46,9 +46,11 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
   const [syncedCal, setSyncedCal] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
+  const [needsUserActivation, setNeedsUserActivation] = useState(false);
+  const [activeVoiceEngine, setActiveVoiceEngine] = useState<string>('Gemini 2.5 Flash Live • Vertex AI');
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const handleToggleDailyAudioBriefing = async () => {
+  const handleToggleDailyAudioBriefing = async (userInitiated = true) => {
     if (isPlayingAudio) {
       if (audioRef.current) {
         audioRef.current.pause();
@@ -59,6 +61,21 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
       }
       setIsPlayingAudio(false);
       return;
+    }
+
+    if (userInitiated) {
+      // Synchronously capture user gesture to unlock browser media activation pipeline
+      let audioEl = audioRef.current;
+      if (!audioEl) {
+        audioEl = new Audio();
+        audioRef.current = audioEl;
+      }
+      const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      audioEl.src = SILENT_WAV;
+      audioEl.play().catch(() => {});
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.resume?.();
+      }
     }
 
     setAudioLoading(true);
@@ -72,33 +89,87 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
       );
 
       if (res.audio_base64 && res.audio_base64.length > 32) {
-        const audio = new Audio(`data:audio/wav;base64,${res.audio_base64}`);
-        audioRef.current = audio;
-        setIsPlayingAudio(true);
+        const isMp3 =
+          res.audio_format === 'audio/mp3' ||
+          res.audio_base64.startsWith('SUQz') ||
+          res.audio_base64.startsWith('//NI') ||
+          res.audio_base64.startsWith('/+NI');
+        const mime = isMp3 ? 'audio/mp3' : 'audio/wav';
+        setActiveVoiceEngine(
+          isMp3 ? 'Prana Neural Voice (Resilient Synthesis)' : 'Gemini 2.5 Flash Live • Vertex AI'
+        );
+
+        let audio = audioRef.current;
+        if (!audio) {
+          audio = new Audio();
+          audioRef.current = audio;
+        }
+        audio.src = `data:${mime};base64,${res.audio_base64}`;
+        audio.onplay = () => {
+          setIsPlayingAudio(true);
+          setAudioLoading(false);
+          setNeedsUserActivation(false);
+          try {
+            sessionStorage.setItem('atmoshield_welcome_audio_played', 'true');
+          } catch {}
+        };
         audio.onended = () => {
           setIsPlayingAudio(false);
+          setAudioLoading(false);
           audioRef.current = null;
         };
         audio.onerror = () => {
           setIsPlayingAudio(false);
+          setAudioLoading(false);
           audioRef.current = null;
         };
-        await audio.play();
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            console.warn('Autoplay prevented by browser security policy:', err);
+            setIsPlayingAudio(false);
+            setAudioLoading(false);
+            setNeedsUserActivation(true);
+          });
+        }
       } else if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(res.spoken_audio_script);
         utterance.rate = 0.95;
-        utterance.onstart = () => setIsPlayingAudio(true);
-        utterance.onend = () => setIsPlayingAudio(false);
-        utterance.onerror = () => setIsPlayingAudio(false);
+        utterance.lang = 'en-IN';
+        setActiveVoiceEngine('Web Speech Client Synthesis');
+        utterance.onstart = () => {
+          setIsPlayingAudio(true);
+          setAudioLoading(false);
+          setNeedsUserActivation(false);
+          try {
+            sessionStorage.setItem('atmoshield_welcome_audio_played', 'true');
+          } catch {}
+        };
+        utterance.onend = () => {
+          setIsPlayingAudio(false);
+          setAudioLoading(false);
+        };
+        utterance.onerror = () => {
+          setIsPlayingAudio(false);
+          setAudioLoading(false);
+        };
         window.speechSynthesis.speak(utterance);
       }
     } catch {
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         const fallbackText = `Namaste. In ${city}, the winter air inversion is active today. Please remain indoors in your clean room until noon, keep windows sealed, and run your Corsi-Rosenthal filter.`;
         const utterance = new SpeechSynthesisUtterance(fallbackText);
-        utterance.onstart = () => setIsPlayingAudio(true);
-        utterance.onend = () => setIsPlayingAudio(false);
+        utterance.lang = 'en-IN';
+        utterance.onstart = () => {
+          setIsPlayingAudio(true);
+          setAudioLoading(false);
+          setNeedsUserActivation(false);
+        };
+        utterance.onend = () => {
+          setIsPlayingAudio(false);
+          setAudioLoading(false);
+        };
         window.speechSynthesis.speak(utterance);
       }
     } finally {
@@ -119,21 +190,24 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
     };
   }, []);
 
-  // One-time auto voice briefing on first user interaction (without popping open modal)
+  // One-time auto voice briefing on launch with gesture activation fallback
   useEffect(() => {
+    let hasAutoPlayed = false;
     try {
-      const hasAutoPlayed = sessionStorage.getItem('atmoshield_welcome_audio_played');
-      if (!hasAutoPlayed) {
-        const handleFirstInteraction = () => {
-          sessionStorage.setItem('atmoshield_welcome_audio_played', 'true');
-          handleToggleDailyAudioBriefing();
-          window.removeEventListener('pointerdown', handleFirstInteraction);
-        };
-        window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
-        return () => window.removeEventListener('pointerdown', handleFirstInteraction);
-      }
-    } catch {
-      // Storage unavailable
+      hasAutoPlayed = sessionStorage.getItem('atmoshield_welcome_audio_played') === 'true';
+    } catch {}
+
+    if (!hasAutoPlayed) {
+      // Attempt unmuted auto-playback on mount
+      handleToggleDailyAudioBriefing(false);
+
+      // Register global interaction listener to ensure audio unlocks on the very first touch
+      const handleFirstInteraction = () => {
+        handleToggleDailyAudioBriefing(true);
+        window.removeEventListener('pointerdown', handleFirstInteraction);
+      };
+      window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
+      return () => window.removeEventListener('pointerdown', handleFirstInteraction);
     }
   }, [city]);
 
@@ -160,6 +234,41 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* 0. Browser Autoplay Waiting Notice (Immediate Interactive Touch Prompt) */}
+      {needsUserActivation && !isPlayingAudio && (
+        <div
+          onClick={() => handleToggleDailyAudioBriefing(true)}
+          role="button"
+          tabIndex={0}
+          className="cursor-pointer bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white p-4 rounded-2xl shadow-xl border-2 border-emerald-300/40 flex items-center justify-between gap-4 transition-all"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur shrink-0 animate-pulse">
+              <Volume2 className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div className="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                <span>🔊 Prana Spoken Air Briefing Ready for {city}</span>
+                <span className="text-[10px] font-mono bg-white/20 px-2 py-0.5 rounded-full uppercase">Tap to Hear</span>
+              </div>
+              <p className="text-xs text-emerald-100 mt-0.5">
+                Browser audio requires a touch gesture — tap anywhere to hear today's live smog inversion & elder walk window.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleToggleDailyAudioBriefing(true);
+            }}
+            className="bg-white text-emerald-950 font-black px-4 py-2 rounded-xl text-xs shadow-md hover:scale-105 active:scale-95 transition shrink-0 flex items-center gap-1.5"
+          >
+            <Volume2 className="h-4 w-4 text-emerald-600" />
+            <span>Listen Now</span>
+          </button>
+        </div>
+      )}
+
       {/* 1. Hero Crisis & Golden Sun Window Banner */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-smog-800 shadow-xl bg-slate-900 text-white">
         {/* Background Photo with Gradient Tint */}
@@ -259,7 +368,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-cyan-950/80 border border-emerald-500/30 p-4 sm:p-5 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <button
-            onClick={handleToggleDailyAudioBriefing}
+            onClick={() => handleToggleDailyAudioBriefing(true)}
             disabled={audioLoading}
             className={`p-3.5 rounded-2xl font-bold flex items-center justify-center transition-all shadow-md ${
               isPlayingAudio
@@ -285,7 +394,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
                 <span>Prana Spoken Voice Briefing</span>
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300 border border-emerald-600/40">
-                Gemini 2.5 Flash Live • Vertex AI
+                {activeVoiceEngine}
               </span>
               {isPlayingAudio && (
                 <div className="flex items-center gap-1 ml-1 text-emerald-400">
@@ -297,7 +406,9 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
               )}
             </div>
             <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-              {isPlayingAudio
+              {audioLoading
+                ? `Connecting to Vertex AI Live audio and synthesizing morning guidance for ${city}...`
+                : isPlayingAudio
                 ? `Speaking winter inversion and elder outdoor safety window for ${city}...`
                 : `Hear today's live spoken air quality advice & diurnal safe window without leaving this dashboard.`}
             </p>

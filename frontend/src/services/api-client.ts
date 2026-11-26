@@ -38,6 +38,7 @@ export interface HologramChatResult {
   voice_persona?: string;
   spoken_audio_script: string;
   audio_base64?: string;
+  audio_format?: string;
   visual_state: 'safe' | 'warning' | 'hazard';
   aura_color: string;
   safe_window: string;

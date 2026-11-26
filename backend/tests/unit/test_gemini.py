@@ -18,8 +18,9 @@ async def test_gemini_service_initialization() -> None:
 
 @pytest.mark.asyncio
 async def test_gemini_deterministic_fallback_with_rag_grounding() -> None:
-    """Verify deterministic fallback completions when API key is not configured."""
+    """Verify deterministic fallback completions when offline or circuit broken."""
     service = GeminiService()
+    service.trip_circuit_breaker()
     # Offline fallback for routine
     routine_res = await service.generate_response("optimize morning outdoor routine for runner", tier=2)
     assert "inversion layer" in routine_res.lower()
@@ -33,3 +34,4 @@ async def test_gemini_deterministic_fallback_with_rag_grounding() -> None:
     # Generic sentinel fallback
     general_res = await service.generate_response("general atmospheric risk", tier=3)
     assert "atmoshieldai" in general_res.lower()
+    service.reset_circuit_breaker()

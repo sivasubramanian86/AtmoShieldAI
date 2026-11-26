@@ -128,7 +128,7 @@ class HologramChatRequest(BaseModel):
 class HologramChatResponse(BaseModel):
     """Response payload returned by Prana Hologram Live Assistant."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     model_used: str
     city: str
@@ -136,6 +136,7 @@ class HologramChatResponse(BaseModel):
     voice_persona: str = "kore"
     spoken_audio_script: str
     audio_base64: str | None = None
+    audio_format: str = "audio/wav"
     visual_state: str
     aura_color: str
     safe_window: str
