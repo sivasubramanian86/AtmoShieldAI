@@ -34,16 +34,17 @@ class Settings(BaseSettings):
 
     # Gemini Enterprise Agent Platform & Google Cloud Vertex AI
     use_vertex_ai: bool = Field(default=True, description="Enforce Vertex AI Enterprise Agent Platform with ADC/WIF")
-    google_cloud_project: str = Field(default="atmoshield-ai-prod", description="GCP project ID for Vertex AI")
+    google_cloud_project: str = Field(default="genai-apac-2026-491004", description="GCP project ID for Vertex AI")
     google_cloud_location: str = Field(
-        default="asia-south1", description="GCP Vertex AI regional endpoint (asia-south1 = Mumbai)"
+        default="us-central1", description="GCP Vertex AI regional endpoint (us-central1 for Gemini Live Audio)"
     )
     gemini_api_key: str = Field(default="", description="Optional developer fallback API key (prohibited in prod)")
     gemini_pro_model: str = Field(default="gemini-2.5-pro", description="Multimodal deep vision model")
     gemini_flash_model: str = Field(default="gemini-2.5-flash", description="Real-time swarm orchestration model")
     gemini_flash_lite_model: str = Field(default="gemini-2.5-flash-lite", description="Telemetry ingestion model")
     gemini_flash_live_model: str = Field(
-        default="gemini-2.5-flash-live", description="Gemini 2.5 Flash Live API model for Hologram Assistant"
+        default="gemini-live-2.5-flash-native-audio",
+        description="Gemini Live Native Audio model for Hologram Assistant",
     )
 
     # Air Quality & External APIs

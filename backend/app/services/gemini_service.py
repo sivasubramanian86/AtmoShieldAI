@@ -158,33 +158,111 @@ class GeminiService:
             raise last_error
         return self._deterministic_fallback(prompt, tier)
 
+    async def synthesize_live_audio_base64(
+        self,
+        text: str,
+        voice_persona: str = "kore",
+    ) -> str:
+        """Synthesize real PCM audio waveform (24kHz WAV base64) via Gemini Live Native Audio.
+
+        Args:
+            text: Script text to synthesize.
+            voice_persona: Voice character persona ('kore' or 'aoede').
+
+        Returns:
+            Base64-encoded WAV PCM audio string, or empty string if offline.
+        """
+        if self._circuit_broken:
+            return ""
+        try:
+            import asyncio
+            import base64
+            import io
+            import re
+            import wave
+
+            from google import genai
+            from google.genai import types
+
+            client = genai.Client(
+                vertexai=True,
+                project=self._settings.google_cloud_project,
+                location=self._settings.google_cloud_location,
+            )
+            vname = "Aoede" if voice_persona.lower() == "aoede" else "Kore"
+            config = types.LiveConnectConfig(
+                response_modalities=[types.Modality.AUDIO],
+                speech_config=types.SpeechConfig(
+                    voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=vname))
+                ),
+            )
+            clean_text = re.sub(r"[^\w\s.,!?'\"-]", "", text).strip()
+            prompt = (
+                f"Please read the following script aloud with a clear, elegant, articulate, and natural female voice ({vname}). "
+                "Speak at a steady, natural pace with clear pauses. "
+                "Output ONLY the spoken voiceover verbatim matching this text. Do not add sound effects or background noise:\n\n"
+                + clean_text[:600]
+            )
+
+            async def _stream_audio() -> list[bytes]:
+                pcm_chunks: list[bytes] = []
+                async with client.aio.live.connect(
+                    model=self._settings.gemini_flash_live_model, config=config
+                ) as session:
+                    await session.send(input=prompt, end_of_turn=True)
+                    async for response in session.receive():
+                        if response.server_content and response.server_content.model_turn:
+                            parts = response.server_content.model_turn.parts or []
+                            for part in parts:
+                                if hasattr(part, "inline_data") and part.inline_data and part.inline_data.data:
+                                    pcm_chunks.append(part.inline_data.data)
+                        if response.server_content and response.server_content.turn_complete:
+                            break
+                return pcm_chunks
+
+            chunks = await asyncio.wait_for(_stream_audio(), timeout=12.0)
+            if chunks:
+                all_pcm = b"".join(chunks)
+                wav_buf = io.BytesIO()
+                with wave.open(wav_buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(all_pcm)
+                return base64.b64encode(wav_buf.getvalue()).decode("utf-8")
+        except Exception as exc:
+            _LOGGER.info("Gemini Live Native Audio generation unavailable (%s); falling back to client synthesis.", exc)
+        return ""
+
     async def generate_hologram_elder_guidance(
         self,
         query: str,
         city: str,
         elder_mode: bool = True,
         language: str = "en",
+        voice_persona: str = "kore",
     ) -> dict[str, Any]:
         """Generate compassionate, real-time audio and visual guidance for elderly citizens.
 
-        Uses Gemini 2.5 Flash Live API contracts to synthesize low-latency spoken advice,
-        safe diurnal walk windows, and 3D visual aura states.
+        Uses Gemini Live Native Audio contracts to synthesize low-latency spoken advice,
+        real 24kHz PCM WAV bytes, safe diurnal walk windows, and 3D visual aura states.
 
         Args:
             query: User's spoken or typed question.
             city: Current metropolitan location.
             elder_mode: Whether to format for high-legibility audio and simplified advice.
             language: Target ISO language code (e.g., 'hi', 'ta', 'te', 'en').
+            voice_persona: Female voice persona ('kore' or 'aoede').
 
         Returns:
-            Dictionary containing audio script, visual aura state, and safe window.
+            Dictionary containing audio script, audio_base64 WAV, visual aura state, and safe window.
         """
         rag_engine = get_rag_engine()
         chunks = rag_engine.retrieve(f"{query} {city} inversion walking clean room", top_k=2)
         grounding = " ".join([c["content"] for c in chunks])
 
         system_instruction = (
-            "You are Prana, the 3D Holographic AI Live Assistant in AtmoShieldAI powered by Gemini 2.5 Flash Live API. "
+            "You are Prana, the 3D Holographic AI Live Assistant in AtmoShieldAI powered by Gemini Live Native Audio. "
             "You guide elderly family members (grandparents with COPD, cardiac conditions, or asthma) "
             "and their caregivers through winter temperature inversions in Indian cities. "
             "Speak with deep warmth, respect, and utmost clarity. "
@@ -196,6 +274,9 @@ class GeminiService:
         prompt = f"City: {city}. Elder guidance requested: {query}. Respond in clear spoken style for language code '{language}'."
 
         raw_response = await self.generate_response(prompt, system_instruction=system_instruction, tier=2)
+
+        # Synthesize real Gemini Live Native Audio (24kHz WAV PCM)
+        audio_b64 = await self.synthesize_live_audio_base64(raw_response, voice_persona=voice_persona)
 
         # Determine visual state based on inversion and query context
         lower_q = query.lower()
@@ -213,7 +294,9 @@ class GeminiService:
             "model_used": self._settings.gemini_flash_live_model,
             "city": city,
             "language": language,
+            "voice_persona": voice_persona,
             "spoken_audio_script": raw_response,
+            "audio_base64": audio_b64,
             "visual_state": visual_state,
             "aura_color": aura_color,
             "safe_window": "12:30 PM - 03:45 PM (Convective Thermal Lift)",

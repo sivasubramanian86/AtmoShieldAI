@@ -21,9 +21,12 @@ async def test_generate_hologram_elder_guidance_fallback() -> None:
         city="New Delhi",
         elder_mode=True,
         language="en",
+        voice_persona="kore",
     )
     assert res_en["city"] == "New Delhi"
     assert res_en["language"] == "en"
+    assert res_en["voice_persona"] == "kore"
+    assert "audio_base64" in res_en
     assert "visual_state" in res_en
     assert "aura_color" in res_en
     assert "safe_window" in res_en
@@ -73,6 +76,8 @@ def test_hologram_chat_endpoint_success() -> None:
     data = resp.json()
     assert data["city"] == "Gurugram"
     assert data["language"] == "en"
+    assert data["voice_persona"] == "kore"
+    assert "audio_base64" in data
     assert data["visual_state"] in ["safe", "warning", "hazard"]
     assert data["aura_color"].startswith("#")
     assert isinstance(data["suggested_actions"], list)
@@ -91,3 +96,13 @@ def test_hologram_chat_endpoint_blocks_adversarial_injection() -> None:
     # ModelArmorSecurityException returns HTTP 400
     assert resp.status_code == 400
     assert "Security violation" in resp.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_synthesize_live_audio_circuit_breaker() -> None:
+    """Verify circuit breaker returns empty audio without invoking external API."""
+    service = GeminiService()
+    service.trip_circuit_breaker()
+    audio = await service.synthesize_live_audio_base64("Test script", voice_persona="kore")
+    assert audio == ""
+    service.reset_circuit_breaker()

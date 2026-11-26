@@ -130,6 +130,8 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   const [loading, setLoading] = useState(false);
   const [elderMode, setElderMode] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [selectedVoicePersona, setSelectedVoicePersona] = useState<'kore' | 'aoede'>('kore');
+  const [activeVoiceEngine, setActiveVoiceEngine] = useState<string>('Gemini Live Native Audio (KORE)');
   const [speechEnabled, setSpeechEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -139,6 +141,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   const animFrameRef = useRef<number | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<any>(null);
+  const liveAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Initialize welcome message
   useEffect(() => {
@@ -208,6 +211,47 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
     utterance.onerror = () => setIsSpeaking(false);
 
     window.speechSynthesis.speak(utterance);
+  };
+
+  // Real PCM audio waveform playback for Gemini Live Native Audio (24kHz mono WAV)
+  const playAudioBase64 = (base64Data: string): boolean => {
+    try {
+      if (!base64Data || base64Data.trim() === '' || base64Data.length < 500) {
+        return false;
+      }
+      if (liveAudioRef.current) {
+        liveAudioRef.current.pause();
+        liveAudioRef.current = null;
+      }
+      const AudioConstructor = (window as any).Audio;
+      if (!AudioConstructor) {
+        return false;
+      }
+      const audio = new AudioConstructor(`data:audio/wav;base64,${base64Data}`);
+      liveAudioRef.current = audio;
+      setIsSpeaking(true);
+      setActiveVoiceEngine(`Gemini Live Native Audio (${selectedVoicePersona.toUpperCase()})`);
+      audio.onended = () => {
+        setIsSpeaking(false);
+        liveAudioRef.current = null;
+      };
+      audio.onerror = () => {
+        setIsSpeaking(false);
+        liveAudioRef.current = null;
+      };
+      const playPromise = audio.play?.();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          setIsSpeaking(false);
+          liveAudioRef.current = null;
+        });
+      }
+      return true;
+    } catch {
+      setIsSpeaking(false);
+      liveAudioRef.current = null;
+      return false;
+    }
   };
 
   const toggleListening = () => {
@@ -362,7 +406,8 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
         q,
         city,
         elderMode,
-        language
+        language,
+        selectedVoicePersona
       );
 
       setVisualState(result.visual_state);
@@ -378,7 +423,14 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
       };
 
       setMessages((prev) => [...prev, pranaMsg]);
-      speakText(result.spoken_audio_script);
+
+      // Prioritize Gemini Live Native Audio (24kHz WAV); fallback to browser speech synthesis
+      if (speechEnabled) {
+        const played = result.audio_base64 ? playAudioBase64(result.audio_base64) : false;
+        if (!played) {
+          speakText(result.spoken_audio_script);
+        }
+      }
     } catch {
       const fallbackMsg: ChatMessage = {
         id: `prana-err-${Date.now()}`,
@@ -422,12 +474,21 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Atmospheric Inversion Guidance for {city} • Indic Multimodal Voice
+                Atmospheric Inversion Guidance for {city} • {activeVoiceEngine}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Voice Persona Toggle (Kore / Aoede) */}
+            <button
+              onClick={() => setSelectedVoicePersona(selectedVoicePersona === 'kore' ? 'aoede' : 'kore')}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-mono font-semibold flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition"
+              title="Switch Gemini Live Native Voice Persona (Kore / Aoede)"
+            >
+              <span>🎙️ {selectedVoicePersona.toUpperCase()}</span>
+            </button>
+
             {/* Elder Mode Toggle */}
             <button
               onClick={() => setElderMode(!elderMode)}
@@ -465,9 +526,14 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
             {/* Close */}
             <button
               onClick={() => {
+                if (liveAudioRef.current) {
+                  liveAudioRef.current.pause();
+                  liveAudioRef.current = null;
+                }
                 if (typeof window !== 'undefined' && window.speechSynthesis) {
                   window.speechSynthesis.cancel();
                 }
+                setIsSpeaking(false);
                 onClose();
               }}
               className="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-300 hover:text-rose-300 border border-slate-700 transition"

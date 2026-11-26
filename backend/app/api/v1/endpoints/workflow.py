@@ -120,6 +120,9 @@ class HologramChatRequest(BaseModel):
     city: str = Field(default="New Delhi", max_length=100, description="Current city location")
     elder_mode: bool = Field(default=True, description="Enable simplified warm elder advice mode")
     language: str = Field(default="en", max_length=10, description="Target ISO language code (e.g. 'hi', 'ta', 'en')")
+    voice_persona: str = Field(
+        default="kore", max_length=20, description="Gemini Live voice persona: 'kore' or 'aoede'"
+    )
 
 
 class HologramChatResponse(BaseModel):
@@ -130,7 +133,9 @@ class HologramChatResponse(BaseModel):
     model_used: str
     city: str
     language: str
+    voice_persona: str = "kore"
     spoken_audio_script: str
+    audio_base64: str | None = None
     visual_state: str
     aura_color: str
     safe_window: str
@@ -146,14 +151,14 @@ async def hologram_chat(
     request: HologramChatRequest,
     gemini: GeminiService = Depends(get_gemini_service),
 ) -> HologramChatResponse:
-    """Invoke Prana 3D Hologram Live Assistant with Gemini 2.5 Flash Live API and RAG grounding.
+    """Invoke Prana 3D Hologram Live Assistant with Gemini Live Native Audio and RAG grounding.
 
     Args:
-        request: HologramChatRequest containing query, city, and language.
+        request: HologramChatRequest containing query, city, language, and voice_persona.
         gemini: Injected GeminiService.
 
     Returns:
-        HologramChatResponse with synthesized audio script, aura visual state, and safe window.
+        HologramChatResponse with synthesized audio script, 24kHz audio_base64, visual state, and safe window.
     """
     clean_query = sanitize_user_input(request.query)
     guidance = await gemini.generate_hologram_elder_guidance(
@@ -161,5 +166,6 @@ async def hologram_chat(
         city=request.city,
         elder_mode=request.elder_mode,
         language=request.language,
+        voice_persona=request.voice_persona,
     )
     return HologramChatResponse(**guidance)

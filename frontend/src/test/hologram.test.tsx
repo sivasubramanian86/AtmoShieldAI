@@ -122,4 +122,23 @@ describe('Prana 3D Hologram Assistant Component Suite', () => {
     expect(handleNavigateTab).toHaveBeenCalledWith('chronometer');
     expect(handleClose).toHaveBeenCalled();
   });
+
+  it('toggles voice persona between Kore and Aoede', () => {
+    const handleClose = vi.fn();
+
+    render(
+      <I18nProvider>
+        <PranaHologramAssistant
+          city="New Delhi"
+          isOpen={true}
+          onClose={handleClose}
+        />
+      </I18nProvider>
+    );
+
+    const personaBtn = screen.getByText(/🎙️ KORE/);
+    expect(personaBtn).toBeDefined();
+    fireEvent.click(personaBtn);
+    expect(screen.getByText(/🎙️ AOEDE/)).toBeDefined();
+  });
 });

@@ -35,7 +35,9 @@ export interface HologramChatResult {
   model_used: string;
   city: string;
   language: string;
+  voice_persona?: string;
   spoken_audio_script: string;
+  audio_base64?: string;
   visual_state: 'safe' | 'warning' | 'hazard';
   aura_color: string;
   safe_window: string;
@@ -620,14 +622,15 @@ export class AtmoShieldApiClient {
     query: string,
     city: string,
     elderMode: boolean = true,
-    language: string = 'en'
+    language: string = 'en',
+    voicePersona: string = 'kore'
   ): Promise<HologramChatResult> {
     try {
       const res = await fetch(`${BASE_URL}/api/v1/workflow/hologram/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, city, elder_mode: elderMode, language }),
-        signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({ query, city, elder_mode: elderMode, language, voice_persona: voicePersona }),
+        signal: AbortSignal.timeout(12000),
       });
       if (res.ok) {
         return await res.json();
