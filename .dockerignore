@@ -25,6 +25,9 @@ dist
 frontend/dist
 coverage
 frontend/coverage
+frontend/playwright-report
+frontend/test-results
+frontend/e2e
 htmlcov
 .coverage
 .coverage.*

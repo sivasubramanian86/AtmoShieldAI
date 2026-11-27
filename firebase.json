@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "atmoshieldai",
     "public": "frontend/dist",
     "ignore": [
       "firebase.json",
