@@ -1,5 +1,6 @@
 """Household routine chrono-optimization agent."""
 
+from backend.app.core.logging import get_logger
 from backend.app.models.domain.family import CohortType, FamilyProfile, MaskType
 from backend.app.models.domain.routine import DailyActivity, OptimizedActivity, RoutineOptimizationPlan
 from backend.app.models.domain.telemetry import DiurnalForecast
@@ -7,6 +8,8 @@ from backend.app.services.cigarette_service import calculate_cigarettes_from_mas
 from backend.app.services.gemini_service import GeminiService, get_gemini_service
 from backend.app.services.inhalation_service import calculate_avoided_dose
 from backend.app.services.rag_service import AgenticRagEngine, get_rag_engine
+
+_LOGGER = get_logger(__name__)
 
 
 class ChronoRoutineAgent:
@@ -161,8 +164,10 @@ class ChronoRoutineAgent:
                     )
                     if ai_rationale and len(ai_rationale.strip()) > 10:
                         item = item.model_copy(update={"rationale": ai_rationale.strip()})
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _LOGGER.warning(
+                        "Chrono ADK Gemini rationale unavailable; retaining deterministic rationale: %s", exc
+                    )
             updated_activities.append(item)
 
         return plan.model_copy(update={"activities": updated_activities})

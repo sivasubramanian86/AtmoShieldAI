@@ -63,7 +63,7 @@ gcloud run deploy $ServiceName `
     --cpu 1 `
     --min-instances 0 `
     --max-instances 5 `
-    --set-env-vars "ENVIRONMENT=production,APP_NAME=AtmoShieldAI"
+    --set-env-vars "ENVIRONMENT=production,APP_NAME=AtmoShieldAI,USE_VERTEX_AI=true,GOOGLE_CLOUD_PROJECT=$ProjectId,GOOGLE_CLOUD_LOCATION=us-central1,DATABASE_URL=sqlite+aiosqlite:////tmp/atmoshield.db"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAIL] Cloud Run deployment failed." -ForegroundColor Red

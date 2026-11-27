@@ -67,7 +67,10 @@ Fetches diurnal 24-hour planetary boundary layer forecast and thermal inversion 
 ```
 
 ### `GET /api/v1/telemetry/current`
-Fetches current hour atmospheric conditions.
+Fetches current hour atmospheric conditions (Google Air Quality API -> WAQI live feed -> deterministic diurnal fallback).
+
+### `GET /api/v1/telemetry/gps`
+Resolves GPS coordinates (`latitude` in `[-90, 90]`, `longitude` in `[-180, 180]`) via Haversine distance to the nearest metropolitan airshed and returns its 24-hour `DiurnalForecast`.
 
 ---
 
@@ -171,3 +174,17 @@ Runs the complete multi-agent DAG (Sentinel -> Vulnerability -> Chrono -> IAQ ->
 
 ### `POST /api/v1/workflow/triage`
 Model Armor sanitized intent classifier for natural language household inquiries.
+
+### `POST /api/v1/workflow/hologram/chat`
+Prana 3D Hologram Live Assistant multimodal guidance endpoint backed by Vertex AI Gemini Live Native Audio (`24kHz` PCM WAV with `gTTS` MP3 fallback) and Agentic RAG scientific grounding.
+
+**Request Body:**
+```json
+{
+  "query": "When can grandfather safely go for a walk today?",
+  "city": "New Delhi",
+  "elder_mode": true,
+  "language": "en",
+  "voice_persona": "kore"
+}
+```

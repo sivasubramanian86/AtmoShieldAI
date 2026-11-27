@@ -25,12 +25,18 @@ python -m mypy backend --strict --explicit-package-bases
 echo -e "\n\033[1;33m[4/5] Executing Bandit AST Security Scan...\033[0m"
 python -m bandit -r backend/app -ll -ii
 
-# 5. Frontend Build
-echo -e "\n\033[1;33m[5/5] Executing Frontend Production Build...\033[0m"
+# 5. Frontend Tests & Build
+echo -e "\n\033[1;33m[5/6] Executing Frontend 100% Coverage & Production Build...\033[0m"
 cd frontend
+npx tsc --noEmit
+npm run test:coverage
 npm run build
 cd ..
 
+# 6. AI Evaluation Suite
+echo -e "\n\033[1;33m[6/6] Executing AI Evaluation Suite (100/100 Gate)...\033[0m"
+python evals/run_evals.py
+
 echo -e "\n\033[1;32m============================================================\033[0m"
-echo -e "\033[1;32m  [SUCCESS] All 5 AtmoShieldAI Quality Gates Passed 100%!  \033[0m"
+echo -e "\033[1;32m  [SUCCESS] All 6 AtmoShieldAI Quality Gates Passed 100%!  \033[0m"
 echo -e "\033[1;32m============================================================\033[0m"

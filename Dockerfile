@@ -67,5 +67,5 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD curl -f http://127.0.0.1:8080/health || exit 1
 
-# Production ASGI entrypoint
-CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "2"]
+# Production ASGI entrypoint (single worker per container for safe SQLite WAL concurrency; Cloud Run scales horizontally)
+CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]

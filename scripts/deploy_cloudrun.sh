@@ -42,7 +42,7 @@ gcloud run deploy "$SERVICE_NAME" \
     --cpu 1 \
     --min-instances 0 \
     --max-instances 5 \
-    --set-env-vars "ENVIRONMENT=production,APP_NAME=AtmoShieldAI"
+    --set-env-vars "ENVIRONMENT=production,APP_NAME=AtmoShieldAI,USE_VERTEX_AI=true,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=us-central1,DATABASE_URL=sqlite+aiosqlite:////tmp/atmoshield.db"
 
 # 3. Retrieve service URL
 echo -e "\n\033[1;33m[3/3] Inspecting deployment endpoint...\033[0m"

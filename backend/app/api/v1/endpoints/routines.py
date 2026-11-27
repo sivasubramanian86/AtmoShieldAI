@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.agents.chrono_agent import ChronoRoutineAgent
+from backend.app.core.security import sanitize_user_input
 from backend.app.models.domain.routine import DailyActivity, RoutineOptimizationPlan
 from backend.app.services.storage_service import StorageService, get_storage_service
 from backend.app.services.telemetry_service import TelemetryService, get_telemetry_service
@@ -51,10 +52,14 @@ async def optimize_routines(
             detail=f"Family profile '{request.family_id}' not found. Please register first.",
         )
 
+    clean_activities = [
+        act.model_copy(update={"activity_name": sanitize_user_input(act.activity_name, max_chars=160)})
+        for act in request.activities
+    ]
     forecast = telemetry.generate_diurnal_forecast(family.city)
     plan = await _chrono.optimize_routine_with_adk_agent(
         family=family,
-        activities=request.activities,
+        activities=clean_activities,
         forecast=forecast,
     )
     return plan

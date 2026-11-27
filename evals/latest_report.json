@@ -1,0 +1,44 @@
+{
+  "evaluated_at": "2026-11-27T03:29:48.642365+00:00",
+  "mode": "deterministic_offline_eval",
+  "total_score": 100.0,
+  "max_score": 100.0,
+  "pass": true,
+  "dimensions": [
+    {
+      "dimension": "physics_grounding",
+      "max_score": 25.0,
+      "score": 25.0,
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "dimension": "rag_grounding",
+      "max_score": 25.0,
+      "score": 25.0,
+      "passed": 8,
+      "total": 8
+    },
+    {
+      "dimension": "agent_orchestration",
+      "max_score": 20.0,
+      "score": 20.0,
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "dimension": "saif_security",
+      "max_score": 15.0,
+      "score": 15.0,
+      "passed": 9,
+      "total": 9
+    },
+    {
+      "dimension": "hologram_guidance",
+      "max_score": 15.0,
+      "score": 15.0,
+      "passed": 3,
+      "total": 3
+    }
+  ]
+}

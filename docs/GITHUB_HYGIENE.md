@@ -4,13 +4,14 @@
 
 | Category | Standard Enforced | Tooling / Check | Status |
 |---|---|---|---|
-| **Python Backend Tests** | 100.00% Statement Coverage (885/885) | `pytest` + `pytest-cov` | PASS (68/68) |
-| **Frontend Tests** | Unit + Integration + i18n Verification | `vitest` + `@testing-library/react` | PASS (23/23) |
+| **Python Backend Tests** | 100.00% Statement Coverage (1,194 / 1,194) | `pytest` + `pytest-cov` | PASS (102 passed, 2 live ADC skipped) |
+| **Frontend Tests & Coverage** | 100.00% Statements, Functions & Lines | `vitest --coverage` + `@testing-library/react` | PASS (39/39) |
+| **AI Evaluation Suite** | 100.0 / 100.0 across 5 AI dimensions | `python evals/run_evals.py` | PASS (100/100) |
 | **Type Safety** | Mypy Strict Mode + TypeScript 5 Strict | `mypy` + `tsc --noEmit` | PASS (0 errors) |
 | **Linting & Formatting** | PEP8, Flake8, Black, Isort Standards | `ruff check` + `ruff format` | PASS (0 errors) |
-| **Security SAST** | AST Vulnerability Inspection | `bandit -r backend/app -ll -ii` | PASS (0 CVEs) |
-| **Secret Scanning** | Git History & Working Tree Scan | `gitleaks` | PASS (0 secrets) |
-| **Repo Footprint Gate** | Repository Size < 10.0 MB | Custom size audit | PASS (3.32 MB) |
+| **Security SAST** | AST Vulnerability Inspection | `bandit -r backend/app -ll -ii` | PASS (0 issues, 2,820 LOC) |
+| **Secret Scanning** | Git History & Working Tree Scan | `gitleaks` + `scripts/scan_secrets.py` | PASS (0 secrets) |
+| **Ignore & Deploy Hygiene** | `.gitignore`, `.dockerignore`, `.gcloudignore`, `firebase.json` | Cloud Run + Firebase Hosting | PASS |
 | **Documentation** | Architecture, API, Security & Operations | Markdown in `docs/` | PASS (100%) |
 
 ---
@@ -40,33 +41,29 @@ Conventional Commits format is strictly required:
 
 ```
 AtmoShieldAI/
-├── .github/
-│   └── workflows/
-│       └── ci.yml               # Automated CI/CD Pipeline (Lint, Test, SAST, Build)
+├── .github/workflows/ci.yml     # Automated CI/CD Pipeline (Secrets, Lint, 100% Coverage, Evals, Docker)
 ├── backend/
 │   ├── app/
-│   │   ├── agents/              # Multi-agent micro-swarm definitions
-│   │   ├── api/v1/              # Typed REST endpoints
-│   │   ├── core/                # Exceptions, logging, Model Armor security
+│   │   ├── agents/              # Multi-agent micro-swarm (Router, Sentinel, Vulnerability, Chrono, IAQ, Ledger)
+│   │   ├── api/v1/              # Typed REST endpoints (telemetry, family, routines, iaq, impact, workflow)
+│   │   ├── core/                # Exceptions, structured logging, Model Armor SAIF security
 │   │   ├── models/              # Pydantic v2 schemas
-│   │   └── services/            # Physical engines (ICRP, Cigarettes, IAQ)
+│   │   └── services/            # Physical engines, RAG, Storage, Gemini + modular audio & fallback helpers
 │   └── tests/                   # 100% covered unit, integration & e2e suites
+├── evals/                       # Automated 5-dimension AI Evaluation Suite (100/100 score)
 ├── docs/                        # Engineering specifications & architecture
-│   ├── ARCHITECTURE.md
-│   ├── API_SPECIFICATION.md
-│   ├── DEPLOYMENT_GUIDE.md
-│   ├── SECURITY_AUDIT.md
-│   └── GITHUB_HYGIENE.md
 ├── frontend/
 │   ├── src/
-│   │   ├── components/          # Views and common layout components
+│   │   ├── components/          # Modular views, Prana 3D Hologram, Holistic Bio-Defense, ErrorBoundary
 │   │   ├── i18n/                # 10 Indian language dictionaries
-│   │   ├── services/            # API client with fallback simulation
-│   │   └── test/                # Vitest test suite
+│   │   ├── services/            # Modular API client, normalizers, serializers, regional mock data
+│   │   └── test/                # 100% covered Vitest test suite
 │   ├── package.json
 │   └── vite.config.ts
-├── scripts/
-│   └── verify_all.ps1           # Comprehensive 1-click verification script
+├── scripts/                     # Local runners, verification suite, secret scan, Cloud Run deployers
+├── .dockerignore                # Container build context exclusions
+├── .gcloudignore                # Google Cloud Build context exclusions
+├── firebase.json                # Firebase Hosting CDN + Cloud Run proxy rewrites + security headers
 ├── Dockerfile                   # Multi-stage production container
 ├── pyproject.toml               # Python project configuration & tool configs
 └── README.md                    # Primary repository overview

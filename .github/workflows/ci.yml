@@ -73,7 +73,11 @@ jobs:
 
       - name: Run Pytest Test Suite with Coverage Gate
         run: |
-          pytest backend/tests --cov=backend.app --cov-report=term-missing --cov-report=xml --cov-fail-under=90
+          pytest backend/tests --cov=backend.app --cov-report=term-missing --cov-report=xml --cov-fail-under=100
+
+      - name: Run AI Evaluation Suite (Score = 100 Gate)
+        run: |
+          python evals/run_evals.py
 
   # ===========================================================================
   # 3. Frontend Quality Gates (TypeScript, Vitest & Production Build)

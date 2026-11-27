@@ -103,7 +103,7 @@ $$\text{Dose } (\mu\text{g}) = \sum_{i=1}^{n} \left[ V_{E,\text{cohort}} \times 
 * **Barrier Particulate Penetration ($1 - \eta_{\text{mask}}$):** None ($1.00$), Cloth ($0.75$), Surgical ($0.40$), N95/FFP2 ($0.05$).
 
 ### 3. Berkeley Earth Cigarette Equivalence Invariant
-$$\text{Cigarettes Equivalent} = \frac{\text{Micrograms PM}_{2.5} \text{ Inhaled}}{22.0\,\mu\text{g}/\text{m}^3 \times 15.0\,\text{m}^3/\text{day}} = \frac{\text{Dose } (\mu\text{g})}{330.0\,\mu\text{g}}$$
+$$\text{Cigarettes Equivalent} = \frac{\text{Micrograms PM}_{2.5} \text{ Inhaled}}{22.0\,\mu\text{g}/\text{m}^3 \times 14.4\,\text{m}^3/\text{day}} = \frac{\text{Dose } (\mu\text{g})}{316.8\,\mu\text{g}}$$
 
 ### 4. Corsi-Rosenthal Clean Air Delivery Rate (CADR) & Air Changes (ACH)
 $$\text{CADR}_{\text{CR-Box}} = Q_{\text{fan}} \times \eta_{\text{filter}} \times F_{\text{shroud}} \approx 1200\,\text{CFM} \times 0.70 \times 0.50 \approx 420\,\text{CFM}$$
@@ -199,12 +199,14 @@ Run the complete 5-gate test suite with a single command:
 
 | Verification Gate | Tool / Specification | Target Threshold | Actual Status | Result |
 |---|---|---|---|---|
-| **Unit & E2E Tests** | `pytest 9.0.3` | 100% Pass Rate | **68 / 68 Passed** (1.38s) | ✅ PASS |
-| **Statement Coverage** | `pytest-cov` on `backend.app` | 100.00% Coverage | **100.00%** (885/885 statements) | ✅ PASS |
-| **Static Code Analysis** | `ruff check backend/` | 0 Lint Warnings | **0 Errors across 38 files** | ✅ PASS |
-| **Strict Type Safety** | `mypy --strict backend/app` | 0 Type Mismatches | **0 Errors across 38 files** | ✅ PASS |
-| **SAST Security Scan** | `bandit -r backend/app` | 0 High/Medium CVEs | **0 Vulnerabilities (1,948 LOC)** | ✅ PASS |
-| **Frontend Production Build** | `tsc && vite build` | 0 TypeScript Errors | **Clean Bundle (`dist/`)** | ✅ PASS |
+| **Backend Unit & E2E Tests** | `pytest 9.0.3` | 100% Pass Rate | **102 Passed, 0 Failed** (2 live ADC skipped) | ✅ PASS |
+| **Backend Statement Coverage** | `pytest-cov` on `backend.app` | 100.00% Coverage | **100.00%** (1,194 / 1,194 statements) | ✅ PASS |
+| **Frontend Test Coverage** | `vitest` + `@vitest/coverage-v8` | 100.00% Stmts/Funcs/Lines | **100.00%** (39 / 39 tests passed) | ✅ PASS |
+| **AI Evaluation Harness** | `evals/run_evals.py` | 100.0 / 100.0 | **100.0 / 100.0** across 5 dimensions | ✅ PASS |
+| **Static Code Analysis** | `ruff check` & `ruff format` | 0 Lint Warnings | **0 Errors across backend & evals** | ✅ PASS |
+| **Strict Type Safety** | `mypy --strict` & `tsc --noEmit` | 0 Type Mismatches | **0 Errors** | ✅ PASS |
+| **SAST & Secrets Scan** | `bandit` & `scan_secrets.py` | 0 CVEs / 0 Secrets | **0 Vulnerabilities (2,820 LOC), 0 Secrets** | ✅ PASS |
+| **Frontend Production Build** | `tsc && vite build` | 0 TypeScript Errors | **Clean Bundle (`frontend/dist/`)** | ✅ PASS |
 
 ---
 
@@ -221,18 +223,17 @@ AtmoShieldAI/
 │   │   ├── models/domain/       # Strict Pydantic v2 domain schemas (frozen, extra="forbid")
 │   │   ├── services/            # Deterministic engines (inhalation, cigarette, decision, telemetry, storage)
 │   │   └── main.py              # FastAPI factory with static SPA mounting (/gui)
-│   ├── tests/                   # 68 Unit, Integration, and E2E test suites (100% coverage)
+│   ├── tests/                   # 102 Unit, Integration, and E2E tests (100% coverage)
 │   └── requirements.txt         # Pinned production Python dependencies
 ├── cloudrun/
 │   └── service.yaml             # Google Cloud Run v2 service definition
-├── docs/
-│   ├── stitch_design_spec.md    # Stitch MCP visual design specification
-│   └── architecture_notes.md    # Meteorological and aerosol physical formulas
+├── docs/                        # Engineering specifications, API, security & deploy guides
+├── evals/                       # 5-dimension AI Evaluation Suite (100/100 score)
 ├── frontend/
 │   ├── src/
-│   │   ├── components/common/   # Header, navigation tabs
-│   │   ├── components/views/    # Chronometer, Family Radar, Routine Shifter, IAQ Studio, Ledger, QA Modal
-│   │   ├── services/            # api-client.ts (bidirectional normalizers), mock-data.ts
+│   │   ├── components/common/   # Header, Sidebar, TabNav, Prana 3D Hologram, Bio-Defense, ErrorBoundary
+│   │   ├── components/views/    # Today Shield, Chronometer, Family Radar, Routine Shifter, IAQ Studio, Ledger, QA Modal
+│   │   ├── services/            # Modular API client, normalizers, serializers, regional mock data
 │   │   ├── types/               # TypeScript domain interfaces
 │   │   └── App.tsx              # Main SPA container
 │   ├── package.json             # React 18, Vite 6, Tailwind CSS 3.4
@@ -242,9 +243,13 @@ AtmoShieldAI/
 │   ├── run_local.ps1 / .sh      # 1-click local development runners
 │   ├── clean_ports.ps1 / .sh    # Port 8080 and 3000 killers
 │   ├── restart_local.ps1 / .sh  # Clean kill and relaunch
-│   ├── verify_all.ps1 / .sh     # 5-gate test and lint verification suite
+│   ├── verify_all.ps1 / .sh     # 7-gate test, lint, coverage & AI eval verification suite
 │   ├── seed_demo.ps1 / .sh      # Demo household SQLite ingestion
+│   ├── scan_secrets.py          # Multi-layer repository secrets scanner
 │   └── deploy_cloudrun.ps1 / .sh# Google Cloud Run automated deployment
+├── .dockerignore                # Container build context exclusions
+├── .gcloudignore                # Google Cloud Build context exclusions
+├── firebase.json                # Firebase Hosting CDN & Cloud Run API proxy rewrites
 ├── Dockerfile                   # Multi-stage hardened container build
 ├── docker-compose.yml           # Local multi-service Docker composition
 ├── pyproject.toml               # Pytest, Coverage, Ruff, Mypy, Bandit configurations

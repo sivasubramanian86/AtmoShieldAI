@@ -42,7 +42,13 @@ AtmoShieldAI enforces zero-trust data protection standards aligned with **Google
 
 ### 2.1 Prompt Injection & Jailbreaks (OWASP LLM01)
 - **Risk:** Malicious users inject instructions attempting to disable safety warnings, extract underlying prompts, or hallucinate dangerous advice (e.g., advising people to run outdoors during AQI 500+).
-- **Defense:** Strict Model Armor inspection via `backend/app/core/security.py` detecting injection signatures (e.g., `ignore previous instructions`, `DAN mode`, `developer override`) and rejecting requests with `ModelArmorSecurityException` (HTTP 400).
+- **Defense:** Strict Model Armor inspection via `backend/app/core/security.py` (`sanitize_user_input`) performing Unicode NFKC normalization, zero-width character stripping, role-delimiter spoofing detection (`<|im_start|>`, `[INST]`, `### System:`), XSS script probes, and jailbreak pattern matching across workflow, telemetry, family, routine, and IAQ text inputs, rejecting violations with `ModelArmorSecurityException` (HTTP 400).
+
+### 2.2 HTTP Perimeter, Path Traversal & Production Vertex AI (Google SAIF)
+- **Security Headers:** FastAPI middleware and `firebase.json` enforce `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
+- **Error Sanitization:** Global `RequestValidationError` (422) and unhandled `Exception` (500) handlers prevent stack trace leakage.
+- **Static SPA Path Traversal Guard:** `mount_static_ui` validates resolved paths stay inside `frontend/dist`.
+- **Workload Identity Enforcement:** Production `ENVIRONMENT=production` enforces Vertex AI ADC/WIF over developer API keys.
 
 ### 2.2 Insecure Output Handling & Hallucination (OWASP LLM02)
 - **Risk:** LLM hallucinating incorrect dosage, PM2.5 concentrations, or purifier costs.

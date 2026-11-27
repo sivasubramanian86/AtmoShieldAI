@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 
+from backend.app.core.security import sanitize_user_input
 from backend.app.models.domain.family import FamilyProfile
 from backend.app.services.storage_service import StorageService, get_storage_service
 
@@ -27,8 +28,19 @@ async def create_family_profile(
     Returns:
         Persisted FamilyProfile.
     """
-    await storage.save_family(family)
-    return family
+    sanitized_members = [
+        m.model_copy(update={"name": sanitize_user_input(m.name, max_chars=120)}) for m in family.members
+    ]
+    clean_family = family.model_copy(
+        update={
+            "family_name": sanitize_user_input(family.family_name, max_chars=150),
+            "city": sanitize_user_input(family.city, max_chars=100),
+            "neighborhood": sanitize_user_input(family.neighborhood, max_chars=150),
+            "members": sanitized_members,
+        }
+    )
+    await storage.save_family(clean_family)
+    return clean_family
 
 
 @router.get(

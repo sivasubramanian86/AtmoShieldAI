@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.agents.iaq_physicist_agent import IndoorIAQPhysicistAgent, get_iaq_agent
+from backend.app.core.security import sanitize_user_input
 from backend.app.models.domain.iaq import IAQAuditRequest, IAQRecommendation
 
 router = APIRouter()
@@ -41,7 +42,7 @@ async def audit_room_iaq(
         Synthesized IAQRecommendation entity.
     """
     audit = IAQAuditRequest(
-        room_name=request.room_name,
+        room_name=sanitize_user_input(request.room_name, max_chars=120),
         area_sqft=request.area_sqft,
         ceiling_height_ft=request.ceiling_height_ft,
         draft_risk=request.draft_risk,

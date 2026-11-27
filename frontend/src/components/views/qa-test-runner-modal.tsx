@@ -277,7 +277,7 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
 
         {/* Footer */}
         <div className="pt-4 mt-3 border-t border-slate-200 dark:border-smog-800 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-          <span>Backend Quality Gates: 100% Statement Coverage (864/864)</span>
+          <span>Backend Quality Gates: 100% Statement Coverage</span>
           <span>Zero Hallucination Guaranteed</span>
         </div>
       </div>

@@ -183,7 +183,7 @@ export const RoutineShifterView: React.FC<RoutineShifterViewProps> = ({
                     -{opt.pm25_avoided_ug.toFixed(1)} µg
                   </div>
                   <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    ≈ {(opt.pm25_avoided_ug / 484.0).toFixed(2)} {t.routineShifter.cigarettesAvoided}
+                    ≈ {(opt.pm25_avoided_ug / 316.8).toFixed(2)} {t.routineShifter.cigarettesAvoided}
                   </div>
                 </div>
               </div>

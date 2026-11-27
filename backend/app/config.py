@@ -27,6 +27,10 @@ class Settings(BaseSettings):
         default=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5173"],
         description="Allowed CORS origin domains",
     )
+    cors_origin_regex: str = Field(
+        default=r"https://[a-z0-9-]+\.(web\.app|firebaseapp\.com|run\.app)$",
+        description="Allowed HTTPS regex for Firebase Hosting and Cloud Run origins",
+    )
     secret_key: str = Field(
         default="atmoshield-development-insecure-secret-key-change-in-prod-32b",
         description="Application secret key for session signatures",

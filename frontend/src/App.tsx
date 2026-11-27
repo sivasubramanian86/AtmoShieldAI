@@ -64,6 +64,7 @@ export const App: React.FC = () => {
   });
 
   const [loading, setLoading] = useState<boolean>(false);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   // Sync dark class on document and persist to localStorage
   useEffect(() => {
@@ -106,25 +107,32 @@ export const App: React.FC = () => {
 
   // Handle City Change
   const handleCityChange = async (newCity: string) => {
+    setErrorBanner(null);
     setCity(newCity);
     localStorage.setItem('atmoshield_city', newCity);
     const regionalFamily = getRegionalFamilyProfile(newCity);
     setFamily(regionalFamily);
-    const updatedForecast = await AtmoShieldApiClient.getDiurnalForecast(newCity);
-    setForecast(updatedForecast);
+    try {
+      const updatedForecast = await AtmoShieldApiClient.getDiurnalForecast(newCity);
+      setForecast(updatedForecast);
+    } catch {
+      setErrorBanner(`Unable to refresh forecast for ${newCity}. Retaining local physical model.`);
+    }
   };
 
   // Optimize Routines
   const handleOptimizeRoutines = async (activities: DailyActivity[]) => {
     setLoading(true);
+    setErrorBanner(null);
     try {
       await AtmoShieldApiClient.saveFamilyProfile(family);
       const updatedPlan = await AtmoShieldApiClient.optimizeRoutines(family.family_id, activities);
       setPlan(updatedPlan);
 
-      // Issue new receipt
       const updatedReceipt = await AtmoShieldApiClient.issueImpactReceipt(family.family_id, updatedPlan);
       setReceipt(updatedReceipt);
+    } catch {
+      setErrorBanner('Routine optimization failed. Please retry.');
     } finally {
       setLoading(false);
     }
@@ -140,9 +148,12 @@ export const App: React.FC = () => {
     vulnerability_weight: number;
   }) => {
     setLoading(true);
+    setErrorBanner(null);
     try {
       const updatedRec = await AtmoShieldApiClient.auditRoomIaq(params);
       setIaqRecommendation(updatedRec);
+    } catch {
+      setErrorBanner('IAQ physics audit failed. Please retry.');
     } finally {
       setLoading(false);
     }
@@ -198,6 +209,20 @@ export const App: React.FC = () => {
 
         {/* View Routing */}
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+          {errorBanner && (
+            <div
+              role="alert"
+              className="mb-4 flex items-center justify-between rounded-xl border border-rose-400/50 bg-rose-950/70 px-4 py-2.5 text-xs text-rose-200"
+            >
+              <span>{errorBanner}</span>
+              <button
+                onClick={() => setErrorBanner(null)}
+                className="font-bold underline ml-4"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {activeTab === 'today-shield' && (
             <TodayFamilyShieldView
               forecast={forecast}

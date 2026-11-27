@@ -1,7 +1,7 @@
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
-  name: atmoshield-service
+  name: atmoshield-ai
   labels:
     cloud.googleapis.com/location: asia-south1
     app.kubernetes.io/name: atmoshield-ai
@@ -18,7 +18,7 @@ spec:
       containerConcurrency: 80
       timeoutSeconds: 300
       containers:
-        - image: asia-south1-docker.pkg.dev/PROJECT_ID/atmoshield/atmoshield-app:latest
+        - image: asia-south1-docker.pkg.dev/genai-apac-2026-491004/atmoshield-repo/atmoshield-ai:latest
           ports:
             - name: http1
               containerPort: 8080
@@ -29,10 +29,14 @@ spec:
           env:
             - name: ENVIRONMENT
               value: "production"
-            - name: PORT
-              value: "8080"
-            - name: LOG_LEVEL
-              value: "INFO"
+            - name: APP_NAME
+              value: "AtmoShieldAI"
+            - name: USE_VERTEX_AI
+              value: "true"
+            - name: GOOGLE_CLOUD_PROJECT
+              value: "genai-apac-2026-491004"
+            - name: GOOGLE_CLOUD_LOCATION
+              value: "us-central1"
             - name: DATABASE_URL
               value: "sqlite+aiosqlite:////tmp/atmoshield.db"
           startupProbe:

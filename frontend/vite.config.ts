@@ -15,6 +15,22 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/test/**',
+        'src/main.tsx',
+        'src/types/**',
+        'src/i18n/index.ts',
+        'src/i18n/types.ts',
+      ],
+      thresholds: {
+        lines: 100,
+        functions: 100,
+        statements: 100,
+      },
+    },
   },
   server: {
     port: 3000,

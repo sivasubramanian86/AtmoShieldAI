@@ -4,6 +4,7 @@ import math
 
 from fastapi import APIRouter, Depends, Query
 
+from backend.app.core.security import sanitize_user_input
 from backend.app.models.domain.telemetry import DiurnalForecast, HourlyTelemetry
 from backend.app.services.telemetry_service import TelemetryService, get_telemetry_service
 
@@ -91,7 +92,8 @@ def get_diurnal_forecast(
     Returns:
         DiurnalForecast domain entity.
     """
-    return telemetry.generate_diurnal_forecast(city=city, date_str=date)
+    clean_city = sanitize_user_input(city, max_chars=100)
+    return telemetry.generate_diurnal_forecast(city=clean_city, date_str=date)
 
 
 @router.get(
@@ -100,8 +102,8 @@ def get_diurnal_forecast(
     summary="Resolve GPS coordinates to nearest metropolitan airshed and return diurnal forecast",
 )
 def get_diurnal_forecast_by_gps(
-    latitude: float = Query(..., description="GPS Latitude (-90 to 90)"),
-    longitude: float = Query(..., description="GPS Longitude (-180 to 180)"),
+    latitude: float = Query(..., ge=-90.0, le=90.0, description="GPS Latitude (-90 to 90)"),
+    longitude: float = Query(..., ge=-180.0, le=180.0, description="GPS Longitude (-180 to 180)"),
     telemetry: TelemetryService = Depends(get_telemetry_service),
 ) -> DiurnalForecast:
     """Resolve GPS coordinates to nearest airshed and generate diurnal forecast.
@@ -136,4 +138,5 @@ async def get_current_conditions(
     Returns:
         Latest HourlyTelemetry instance.
     """
-    return await telemetry.fetch_current_conditions(city=city)
+    clean_city = sanitize_user_input(city, max_chars=100)
+    return await telemetry.fetch_current_conditions(city=clean_city)

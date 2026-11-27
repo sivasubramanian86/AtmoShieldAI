@@ -54,14 +54,14 @@ try {
     if (-not $npmCmd) {
         $npmCmd = "npm"
     }
-    & $npmCmd run test
+    & $npmCmd run test:coverage
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "[FAIL] Frontend Vitest tests failed." -ForegroundColor Red
+        Write-Host "[FAIL] Frontend Vitest tests or 100% coverage gate failed." -ForegroundColor Red
         exit 1
     }
 
     # 6. Frontend TypeScript & Vite Production Build
-    Write-Host "`n[6/6] Executing Frontend Production Build..." -ForegroundColor Yellow
+    Write-Host "`n[6/7] Executing Frontend Production Build..." -ForegroundColor Yellow
     & $npmCmd run build
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[FAIL] Frontend build failed." -ForegroundColor Red
@@ -71,7 +71,15 @@ try {
     Pop-Location
 }
 
+# 7. AI Evaluation Suite (Score = 100)
+Write-Host "`n[7/7] Executing AI Evaluation Suite (100/100 Gate)..." -ForegroundColor Yellow
+python evals/run_evals.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[FAIL] AI Evaluation score below 100." -ForegroundColor Red
+    exit 1
+}
+
 Write-Host "`n============================================================" -ForegroundColor Green
-Write-Host "  [SUCCESS] All 6 AtmoShieldAI Quality Gates Passed 100%!" -ForegroundColor Green
+Write-Host "  [SUCCESS] All 7 AtmoShieldAI Quality Gates Passed 100%!" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green
 exit 0

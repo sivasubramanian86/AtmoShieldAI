@@ -46,9 +46,10 @@ class StorageService:
                 parent_dir = Path(self._db_path).parent
                 if parent_dir and not parent_dir.exists():
                     parent_dir.mkdir(parents=True, exist_ok=True)
-            self._connection = await aiosqlite.connect(self._db_path)
+            self._connection = await aiosqlite.connect(self._db_path, timeout=30.0)
             await self._connection.execute("PRAGMA journal_mode = WAL;")
             await self._connection.execute("PRAGMA synchronous = NORMAL;")
+            await self._connection.execute("PRAGMA busy_timeout = 5000;")
         return self._connection
 
     async def initialize(self) -> None:

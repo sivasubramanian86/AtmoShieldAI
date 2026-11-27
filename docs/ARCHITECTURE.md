@@ -70,7 +70,7 @@ Where:
 ### 2.3 Berkeley Earth Particulate-to-Cigarette Equivalence Invariant
 The epidemiological benchmark established by Muller and Rohde (Berkeley Earth) defines:
 
-$$\text{1 Cigarette Equivalence} \equiv 22\,\mu\text{g/m}^3 \times 24\,\text{hours} = 528\,\mu\text{g inhaled dose}$$
+$$\text{1 Cigarette Equivalence} \equiv 22\,\mu\text{g/m}^3 \times 14.4\,\text{m}^3/\text{day} = 316.8\,\mu\text{g inhaled dose}$$
 
 AtmoShieldAI computes exact cumulative particulate avoidance and converts it into human-understandable "Cigarettes Avoided Today".
 

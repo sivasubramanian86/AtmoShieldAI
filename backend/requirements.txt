@@ -19,6 +19,7 @@ google-auth>=2.29.0
 aiosqlite>=0.20.0
 python-dotenv>=1.0.1
 tenacity>=8.2.3
+gtts>=2.5.0
 
 # Development, Security & Testing Quality Gates
 pytest>=8.0.0

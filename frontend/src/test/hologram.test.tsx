@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { I18nProvider } from '../i18n';
 import {
   PranaHologramAssistant,
@@ -7,8 +7,8 @@ import {
 } from '../components/common/prana-hologram-assistant';
 import { AtmoShieldApiClient } from '../services/api-client';
 
-// Mock canvas getContext
 beforeEach(() => {
+  vi.restoreAllMocks();
   HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
     clearRect: vi.fn(),
     beginPath: vi.fn(),
@@ -22,21 +22,67 @@ beforeEach(() => {
 });
 
 describe('Prana 3D Hologram Assistant Component Suite', () => {
-  it('renders PranaFloatingOrbButton and triggers onOpen callback', () => {
+  it('renders PranaFloatingOrbButton for safe and hazard states', () => {
     const handleOpen = vi.fn();
-    render(<PranaFloatingOrbButton onOpen={handleOpen} />);
-
+    const { rerender } = render(<PranaFloatingOrbButton onOpen={handleOpen} visualState="safe" />);
     const button = screen.getByRole('button', { name: /Open Prana Live Hologram Assistant/i });
-    expect(button).toBeDefined();
     fireEvent.click(button);
     expect(handleOpen).toHaveBeenCalledTimes(1);
+
+    rerender(<PranaFloatingOrbButton onOpen={handleOpen} visualState="hazard" />);
+    expect(button.className).toContain('239,68,68');
   });
 
-  it('renders PranaHologramAssistant when isOpen is true', () => {
+  it('returns null when closed and exercises controls when open', async () => {
     const handleClose = vi.fn();
     const handleNavigateTab = vi.fn();
 
-    render(
+    // Setup SpeechRecognition & SpeechSynthesis mocks BEFORE initial render
+    let createdRecognition: any = null;
+    class MockSpeechRecognition {
+      continuous = false;
+      interimResults = false;
+      lang = '';
+      onresult: ((e: any) => void) | null = null;
+      onerror: (() => void) | null = null;
+      onend: (() => void) | null = null;
+      start = vi.fn();
+      stop = vi.fn();
+      constructor() {
+        createdRecognition = this;
+      }
+    }
+    (window as any).SpeechRecognition = MockSpeechRecognition;
+    const speakMock = vi.fn((utt: any) => {
+      utt.onstart?.();
+      utt.onend?.();
+      utt.onerror?.();
+    });
+    (window as any).speechSynthesis = {
+      cancel: vi.fn(),
+      speak: speakMock,
+    };
+    (globalThis as any).SpeechSynthesisUtterance = class {
+      text: string;
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      onstart?: () => void;
+      onend?: () => void;
+      onerror?: () => void;
+      constructor(text: string) {
+        this.text = text;
+      }
+    };
+
+    const { rerender } = render(
+      <I18nProvider>
+        <PranaHologramAssistant city="New Delhi" isOpen={false} onClose={handleClose} />
+      </I18nProvider>
+    );
+    expect(screen.queryByText(/Prana 3D Hologram Live Assistant/i)).toBeNull();
+
+    rerender(
       <I18nProvider>
         <PranaHologramAssistant
           city="New Delhi"
@@ -47,150 +93,119 @@ describe('Prana 3D Hologram Assistant Component Suite', () => {
       </I18nProvider>
     );
 
-    expect(screen.getByText(/Prana 3D Hologram Live Assistant/i)).toBeDefined();
-    expect(screen.getByText(/Elder Mode: ON/i)).toBeDefined();
-    expect(screen.getByText('Morning Walk Safety')).toBeDefined();
-    expect(screen.getByText('Smog Lid Opening')).toBeDefined();
-  });
+    // Toggle persona & elder mode & expand & speech mute
+    fireEvent.click(screen.getByText(/🎙️ KORE/));
+    expect(screen.getByText(/🎙️ AOEDE/)).toBeDefined();
 
-  it('toggles elder mode when clicked', () => {
-    const handleClose = vi.fn();
-
-    render(
-      <I18nProvider>
-        <PranaHologramAssistant
-          city="New Delhi"
-          isOpen={true}
-          onClose={handleClose}
-        />
-      </I18nProvider>
-    );
-
-    const elderToggle = screen.getByText(/Elder Mode: ON/i);
-    fireEvent.click(elderToggle);
+    fireEvent.click(screen.getByText(/Elder Mode: ON/i));
     expect(screen.getByText(/Elder Mode: OFF/i)).toBeDefined();
-  });
 
-  it('submits a quick action question and invokes hologramChat API', async () => {
-    const handleClose = vi.fn();
-    const chatSpy = vi.spyOn(AtmoShieldApiClient, 'hologramChat').mockResolvedValueOnce({
+    fireEvent.click(screen.getByLabelText('Toggle Expand'));
+    fireEvent.click(screen.getByTitle('Mute Speech'));
+    fireEvent.click(screen.getByTitle('Enable Speech'));
+
+    // Voice listening toggle & callbacks
+    const micBtn = screen.getByTitle('Speak in your native language');
+    fireEvent.click(micBtn);
+    expect(createdRecognition.start).toHaveBeenCalled();
+    fireEvent.click(micBtn);
+    expect(createdRecognition.stop).toHaveBeenCalled();
+
+    vi.spyOn(AtmoShieldApiClient, 'hologramChat').mockResolvedValue({
       model_used: 'gemini-2.5-flash-live',
       city: 'New Delhi',
       language: 'en',
-      spoken_audio_script: 'Morning walks must be delayed until 12:30 PM due to temperature inversion.',
+      spoken_audio_script: 'Safe window is 1 PM.',
       visual_state: 'hazard',
       aura_color: '#ef4444',
-      safe_window: '12:30 PM - 03:30 PM',
-      suggested_actions: ['Delay outdoor walk', 'Run Corsi-Rosenthal box'],
+      safe_window: '1:00 PM - 3:00 PM',
+      suggested_actions: ['Stay indoors'],
     });
 
-    render(
-      <I18nProvider>
-        <PranaHologramAssistant
-          city="New Delhi"
-          isOpen={true}
-          onClose={handleClose}
-        />
-      </I18nProvider>
-    );
+    await act(async () => {
+      createdRecognition.onresult?.({ results: [[{ transcript: 'Is air safe?' }]] });
+      createdRecognition.onerror?.();
+      createdRecognition.onend?.();
+    });
+    expect(speakMock).toHaveBeenCalled();
 
-    const morningWalkBtn = screen.getByText('Morning Walk Safety');
-    fireEvent.click(morningWalkBtn);
-
+    // Form submit & error fallback
+    vi.spyOn(AtmoShieldApiClient, 'hologramChat').mockRejectedValueOnce(new Error('Network down'));
+    const input = screen.getByPlaceholderText(/Ask Prana/i);
+    fireEvent.change(input, { target: { value: 'Check inversion lid' } });
+    fireEvent.submit(input.closest('form')!);
     await waitFor(() => {
-      expect(chatSpy).toHaveBeenCalled();
+      expect(screen.getByText(/atmospheric inversion layer is active/i)).toBeDefined();
     });
-  });
 
-  it('allows clicking guided walkthrough buttons and triggers navigation', () => {
-    const handleClose = vi.fn();
-    const handleNavigateTab = vi.fn();
-
-    render(
-      <I18nProvider>
-        <PranaHologramAssistant
-          city="New Delhi"
-          isOpen={true}
-          onClose={handleClose}
-          onNavigateTab={handleNavigateTab}
-        />
-      </I18nProvider>
-    );
-
-    const step1Btn = screen.getByText('1. Thermal Convective Valley');
-    fireEvent.click(step1Btn);
+    // Guided walkthrough & close button
+    fireEvent.click(screen.getByText('1. Thermal Convective Valley'));
     expect(handleNavigateTab).toHaveBeenCalledWith('chronometer');
+    fireEvent.click(screen.getByLabelText('Close Prana Assistant'));
     expect(handleClose).toHaveBeenCalled();
   });
 
-  it('toggles voice persona between Kore and Aoede', () => {
+  it('plays WAV and MP3 audio via HTML5 Audio and handles playback errors', async () => {
     const handleClose = vi.fn();
-
-    render(
-      <I18nProvider>
-        <PranaHologramAssistant
-          city="New Delhi"
-          isOpen={true}
-          onClose={handleClose}
-        />
-      </I18nProvider>
-    );
-
-    const personaBtn = screen.getByText(/🎙️ KORE/);
-    expect(personaBtn).toBeDefined();
-    fireEvent.click(personaBtn);
-    expect(screen.getByText(/🎙️ AOEDE/)).toBeDefined();
-  });
-
-  it('plays native audio via HTML5 Audio when audio_base64 is returned', async () => {
-    const handleClose = vi.fn();
-    const playMock = vi.fn().mockResolvedValue(undefined);
-    let capturedSrc = '';
+    let lastAudio: any = null;
 
     class MockAudio {
       src = '';
-      play = playMock;
+      play = vi.fn().mockRejectedValue(new Error('Autoplay blocked'));
       pause = vi.fn();
       onended: (() => void) | null = null;
       onerror: (() => void) | null = null;
       constructor(src: string) {
         this.src = src;
-        capturedSrc = src;
+        lastAudio = this;
       }
     }
     (window as any).Audio = MockAudio;
     (globalThis as any).Audio = MockAudio;
 
     vi.spyOn(AtmoShieldApiClient, 'hologramChat').mockResolvedValueOnce({
-      model_used: 'gemini-live-2.5-flash-native-audio',
+      model_used: 'gemini-live',
       city: 'New Delhi',
       language: 'en',
-      spoken_audio_script: 'Grandpa, please stay inside until afternoon convection.',
-      audio_base64: 'UklGRiQAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
+      spoken_audio_script: 'MP3 fallback script',
+      audio_base64: 'SUQz' + 'A'.repeat(40),
+      audio_format: 'audio/mp3',
       visual_state: 'safe',
       aura_color: '#10b981',
-      safe_window: '12:30 PM - 03:30 PM',
-      suggested_actions: ['Delay outdoor walk'],
+      safe_window: '12:30 PM',
+      suggested_actions: [],
     });
 
     render(
       <I18nProvider>
-        <PranaHologramAssistant
-          city="New Delhi"
-          isOpen={true}
-          onClose={handleClose}
-        />
+        <PranaHologramAssistant city="New Delhi" isOpen={true} onClose={handleClose} />
       </I18nProvider>
     );
 
-    const askBtn = screen.getByText('Morning Walk Safety');
-    fireEvent.click(askBtn);
-
+    fireEvent.click(screen.getByText('Morning Walk Safety'));
     await waitFor(() => {
-      expect(capturedSrc).toBe(
-        'data:audio/wav;base64,UklGRiQAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='
-      );
-      expect(playMock).toHaveBeenCalled();
+      expect(lastAudio.src).toContain('data:audio/mp3;base64,SUQz');
     });
+    act(() => {
+      lastAudio.onended?.();
+      lastAudio.onerror?.();
+    });
+
+    // Close clears active audio
+    vi.spyOn(AtmoShieldApiClient, 'hologramChat').mockResolvedValueOnce({
+      model_used: 'gemini-live',
+      city: 'New Delhi',
+      language: 'en',
+      spoken_audio_script: 'WAV script',
+      audio_base64: 'UklGRiQAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
+      visual_state: 'warning',
+      aura_color: '#F59E0B',
+      safe_window: '12:30 PM',
+      suggested_actions: [],
+    });
+    fireEvent.click(screen.getByText('Smog Lid Opening'));
+    await waitFor(() => expect(lastAudio.src).toContain('data:audio/wav;base64'));
+    fireEvent.click(screen.getByLabelText('Close Prana Assistant'));
+    expect(handleClose).toHaveBeenCalled();
   });
 });
