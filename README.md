@@ -192,21 +192,22 @@ The harness runs 6 live automated gates in real time:
 
 ## 🏆 Quality Gates & Verification Ledger
 
-Run the complete 5-gate test suite with a single command:
+Run the complete 9-gate verification suite with a single command:
 ```powershell
 .\scripts\verify_all.ps1
 ```
 
 | Verification Gate | Tool / Specification | Target Threshold | Actual Status | Result |
 |---|---|---|---|---|
-| **Backend Unit & E2E Tests** | `pytest 9.0.3` | 100% Pass Rate | **102 Passed, 0 Failed** (2 live ADC skipped) | ✅ PASS |
-| **Backend Statement Coverage** | `pytest-cov` on `backend.app` | 100.00% Coverage | **100.00%** (1,194 / 1,194 statements) | ✅ PASS |
-| **Frontend Test Coverage** | `vitest` + `@vitest/coverage-v8` | 100.00% Stmts/Funcs/Lines | **100.00%** (39 / 39 tests passed) | ✅ PASS |
+| **Backend Unit, Integration & E2E Tests** | `pytest 9.0.3` | 100% Pass Rate | **102 Passed, 0 Failed** (2 live ADC skipped) | ✅ PASS |
+| **Backend Statement Coverage** | `pytest-cov` on `backend.app` | 100.00% Coverage | **100.00%** coverage (`--cov-fail-under=100`) | ✅ PASS |
+| **Frontend Unit & Integration Coverage** | `vitest` (`unit/` + `integration/`) | 100.00% Stmts/Funcs/Lines | **100.00%** (39 / 39 tests passed: 20 unit, 19 integration) | ✅ PASS |
+| **Frontend Real-Browser E2E** | Playwright Headless Chromium (`e2e/`) | 100% Pass Rate | **3 / 3 E2E specs passed** (live FastAPI + Vite preview, 0 errors) | ✅ PASS |
 | **AI Evaluation Harness** | `evals/run_evals.py` | 100.0 / 100.0 | **100.0 / 100.0** across 5 dimensions | ✅ PASS |
 | **Static Code Analysis** | `ruff check` & `ruff format` | 0 Lint Warnings | **0 Errors across backend & evals** | ✅ PASS |
 | **Strict Type Safety** | `mypy --strict` & `tsc --noEmit` | 0 Type Mismatches | **0 Errors** | ✅ PASS |
-| **SAST & Secrets Scan** | `bandit` & `scan_secrets.py` | 0 CVEs / 0 Secrets | **0 Vulnerabilities (2,820 LOC), 0 Secrets** | ✅ PASS |
-| **Frontend Production Build** | `tsc && vite build` | 0 TypeScript Errors | **Clean Bundle (`frontend/dist/`)** | ✅ PASS |
+| **SAST, Secrets & Repo Footprint** | `bandit`, `scan_secrets.py`, `verify_repo_size.ps1` | 0 CVEs / `< 10 MB` repo | **0 Vulnerabilities, 0 Secrets, 3.27 MB** | ✅ PASS |
+| **Frontend Production Build** | `tsc && vite build` | Chunks < 500 kB, 0 Warnings | **Modular split chunks (`index` 208 kB) in `frontend/dist/`** | ✅ PASS |
 
 ---
 
@@ -273,6 +274,8 @@ AtmoShieldAI maintains enterprise GitHub standards:
 - 🔌 **[docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md)** — Complete OpenAPI 3.1 REST contracts.
 - 🚀 **[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)** — Google Cloud Run container deployment guide.
 - 🔒 **[docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)** — SAIF alignment and automated SAST audit reports.
+- 🎯 **[docs/ALIGNMENT.md](docs/ALIGNMENT.md)** — PromptWars Challenge 6 problem-statement traceability matrix.
+- 🧪 **[docs/TESTING.md](docs/TESTING.md)** — Full testing pyramid across backend, Vitest unit/integration, evals, and Playwright E2E.
 - 📊 **[docs/GITHUB_HYGIENE.md](docs/GITHUB_HYGIENE.md)** — Repository scorecard and Conventional Commits guide.
 
 ---

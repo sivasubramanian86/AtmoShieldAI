@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Play, CheckCircle2, AlertTriangle, ShieldCheck, Cpu } from 'lucide-react';
 import { AtmoShieldApiClient } from '../../services/api-client';
 import { useTranslation } from '../../i18n';
@@ -59,6 +59,15 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
   ]);
 
   const [isRunning, setIsRunning] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -176,7 +185,12 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
   const passedCount = tests.filter((t) => t.status === 'passed').length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qa-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+    >
       <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-smog-800">
@@ -185,7 +199,10 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
               <Cpu className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <h3
+                id="qa-modal-title"
+                className="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2"
+              >
                 {t.qaModal?.title || 'Hackathon Evaluator QA Test Harness'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -195,6 +212,7 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
           </div>
           <button
             onClick={onClose}
+            aria-label="Close QA Test Modal"
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
           >
             <X className="h-5 w-5" />

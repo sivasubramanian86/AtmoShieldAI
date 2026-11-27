@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FamilyMember, FamilyProfile } from '../../types';
 import { Users, HeartPulse, Baby, ShieldAlert, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from '../../i18n';
@@ -19,6 +19,15 @@ export const FamilyRadarView: React.FC<FamilyRadarViewProps> = ({ family, onUpda
     has_copd: false,
     is_pregnant: false,
   });
+
+  useEffect(() => {
+    if (!showAddModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAddModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAddModal]);
 
   const handleAddMember = () => {
     if (!newMember.name || !newMember.age) return;
@@ -248,19 +257,30 @@ export const FamilyRadarView: React.FC<FamilyRadarViewProps> = ({ family, onUpda
 
       {/* Add Member Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-member-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        >
           <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-            <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100">Add Household Member</h3>
+            <h3 id="add-member-dialog-title" className="font-bold text-lg text-slate-900 dark:text-slate-100">
+              Add Household Member
+            </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Configure physiological and clinical traits for demographic dose scaling.
             </p>
 
             <div className="space-y-4 mt-4">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label
+                  htmlFor="member-name-input"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                >
                   Full Name
                 </label>
                 <input
+                  id="member-name-input"
                   type="text"
                   placeholder="e.g. Priya Sharma"
                   value={newMember.name}
@@ -270,10 +290,14 @@ export const FamilyRadarView: React.FC<FamilyRadarViewProps> = ({ family, onUpda
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label
+                  htmlFor="member-age-input"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                >
                   Age (years)
                 </label>
                 <input
+                  id="member-age-input"
                   type="number"
                   min="0"
                   max="120"

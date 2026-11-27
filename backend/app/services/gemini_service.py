@@ -1,5 +1,6 @@
 """Gemini Generative AI client wrapper with multi-tier model fallback and context caching."""
 
+import asyncio
 import hashlib
 import os
 from typing import Any
@@ -135,7 +136,8 @@ class GeminiService:
         last_error: Exception | None = None
         for model_name in candidate_models:
             try:
-                response = client.models.generate_content(
+                response = await asyncio.to_thread(
+                    client.models.generate_content,
                     model=model_name,
                     contents=prompt,
                 )

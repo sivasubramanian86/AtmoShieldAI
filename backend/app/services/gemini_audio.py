@@ -139,7 +139,7 @@ async def synthesize_live_audio_base64(
 
     if fallback_tts and clean_text:
         try:
-            return _synthesize_gtts_mp3(clean_text, language)
+            return await asyncio.to_thread(_synthesize_gtts_mp3, clean_text, language)
         except Exception as tts_err:
             _LOGGER.warning("gTTS fallback audio synthesis also failed: %s", tts_err)
 

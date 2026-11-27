@@ -102,4 +102,10 @@ scratch/
 *.mp3
 !frontend/public/favicon.ico
 
+# Playwright artifacts
+frontend/playwright-report/
+frontend/test-results/
+playwright-report/
+test-results/
+
 .projectmem/

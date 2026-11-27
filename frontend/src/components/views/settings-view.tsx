@@ -85,10 +85,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label
+                htmlFor="household-name-input"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
+              >
                 Household Surname / Moniker
               </label>
               <input
+                id="household-name-input"
                 type="text"
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
@@ -97,10 +101,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label
+                htmlFor="target-city-select"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
+              >
                 Target Pilot City
               </label>
               <select
+                id="target-city-select"
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-300 dark:border-smog-700 bg-white dark:bg-smog-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -114,10 +122,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label
+                htmlFor="neighborhood-select"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
+              >
                 Neighborhood / Air Shed
               </label>
               <select
+                id="neighborhood-select"
                 value={neighborhood}
                 onChange={(e) => setNeighborhood(e.target.value)}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-300 dark:border-smog-700 bg-white dark:bg-smog-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -142,10 +154,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 { id: 'independent', label: 'Independent House / Ground Floor', sub: 'Higher road dust ingress' },
                 { id: 'villa', label: 'Villa / Large Envelope', sub: 'Multiple ventilation zones' },
               ].map((opt) => (
-                <div
+                <button
+                  type="button"
                   key={opt.id}
+                  aria-pressed={housingType === opt.id}
                   onClick={() => setHousingType(opt.id)}
-                  className={`cursor-pointer p-3 rounded-xl border text-left transition ${
+                  className={`cursor-pointer p-3 rounded-xl border text-left transition focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
                     housingType === opt.id
                       ? 'border-cyan-500 bg-cyan-50/50 dark:bg-cyan-950/30'
                       : 'border-slate-200 dark:border-smog-700 hover:bg-slate-50 dark:hover:bg-smog-800'
@@ -153,7 +167,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   <div className="font-bold text-xs text-slate-900 dark:text-slate-100">{opt.label}</div>
                   <div className="text-[10px] text-slate-400 mt-0.5">{opt.sub}</div>
-                </div>
+                </button>
               ))}
             </div>
           </div>

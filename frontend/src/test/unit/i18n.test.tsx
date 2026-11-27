@@ -1,17 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import React from 'react';
-import { I18nProvider, useTranslation, SUPPORTED_LANGUAGES } from '../i18n';
-import { en } from '../i18n/locales/en';
-import { hi } from '../i18n/locales/hi';
-import { ta } from '../i18n/locales/ta';
-import { te } from '../i18n/locales/te';
-import { kn } from '../i18n/locales/kn';
-import { ml } from '../i18n/locales/ml';
-import { bn } from '../i18n/locales/bn';
-import { mr } from '../i18n/locales/mr';
-import { gu } from '../i18n/locales/gu';
-import { pa } from '../i18n/locales/pa';
+import { I18nProvider, useTranslation, SUPPORTED_LANGUAGES } from '../../i18n';
+import { en } from '../../i18n/locales/en';
+import { hi } from '../../i18n/locales/hi';
+import { ta } from '../../i18n/locales/ta';
+import { te } from '../../i18n/locales/te';
+import { kn } from '../../i18n/locales/kn';
+import { ml } from '../../i18n/locales/ml';
+import { bn } from '../../i18n/locales/bn';
+import { mr } from '../../i18n/locales/mr';
+import { gu } from '../../i18n/locales/gu';
+import { pa } from '../../i18n/locales/pa';
 
 // Test consumer component
 const TestConsumer: React.FC = () => {

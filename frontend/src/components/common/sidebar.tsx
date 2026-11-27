@@ -148,6 +148,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Persistent Left Sidebar */}
       <aside
+        aria-label="Primary Navigation"
         className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white dark:bg-smog-900 border-r border-slate-200 dark:border-smog-800 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -177,6 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <button
             onClick={onCloseMobile}
+            aria-label="Close Navigation"
             className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" />
@@ -184,7 +186,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation Sections */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+        <nav aria-label="Main Navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
           {groups.map((grp) => (
             <div key={grp.category} className="space-y-1">
               <div className="px-3 text-[10px] font-mono font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-2">
@@ -199,6 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 return (
                   <button
                     key={item.id}
+                    aria-current={isSelected ? 'page' : undefined}
                     onClick={() => handleSelect(item.id)}
                     className={`w-full group text-left px-3 py-2.5 rounded-xl flex items-center justify-between transition-all ${
                       isSelected
@@ -248,7 +251,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               })}
             </div>
           ))}
-        </div>
+        </nav>
 
         {/* Footer Area with QA Audit Gate & Backend Health */}
         <div className="p-3 border-t border-slate-200 dark:border-smog-800 space-y-2 bg-slate-50/70 dark:bg-smog-900/50">

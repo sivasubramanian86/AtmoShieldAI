@@ -44,9 +44,9 @@ Air pollution disproportionately affects populations who communicate in regional
 
 ## 4. Keyboard Navigation & Interaction
 
-- **Focus Indicators:** High-contrast focus rings (`focus:ring-2 focus:ring-emerald-400 focus:outline-none`) are visible across all interactive components (buttons, tabs, inputs, selects).
-- **Tab Sequence:** Natural, logical DOM tab sequence throughout the single-page dashboard.
-- **Escape Key Handling:** All modal dialogs (such as the QA Test Runner) dismiss upon pressing `Escape`, returning focus to the triggering element.
+- **Landmark Navigation & Skip Link:** Includes a keyboard-focusable `Skip to main content` link (`#main-content`) plus `<header>`, `<aside aria-label="Primary Navigation">`, `<nav aria-label="Main Navigation">`, `<main id="main-content">`, and `<footer role="contentinfo">` landmarks.
+- **Reduced Motion Support:** Respects `@media (prefers-reduced-motion: reduce)` in `frontend/src/index.css` for vestibular comfort.
+- **Escape Key & ARIA Dialog Semantics:** Modal dialogs (`PranaHologramAssistant`, `QATestRunnerModal`, and `FamilyRadarView` Add Member dialog) expose `role="dialog"`, `aria-modal="true"`, and `aria-labelledby`, and dismiss cleanly upon pressing `Escape`.
 
 ---
 

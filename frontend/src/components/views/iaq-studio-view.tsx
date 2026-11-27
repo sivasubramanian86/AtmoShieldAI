@@ -155,10 +155,14 @@ export const IAQStudioView: React.FC<IAQStudioViewProps> = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label
+                htmlFor="draft-risk-select"
+                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+              >
                 Window Draftiness / Infiltration
               </label>
               <select
+                id="draft-risk-select"
                 value={draftRisk}
                 onChange={(e) => setDraftRisk(e.target.value)}
                 className="w-full text-xs bg-slate-100 dark:bg-smog-800 border border-slate-300 dark:border-smog-700 rounded-lg p-2.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -170,10 +174,14 @@ export const IAQStudioView: React.FC<IAQStudioViewProps> = ({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label
+                htmlFor="budget-inr-input"
+                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+              >
                 Target Budget (INR ₹)
               </label>
               <input
+                id="budget-inr-input"
                 type="number"
                 step="500"
                 min="1000"

@@ -1,20 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { I18nProvider } from '../i18n';
-import { Header } from '../components/common/header';
-import { Sidebar } from '../components/common/sidebar';
-import { TabNav } from '../components/common/tab-nav';
-import { FAQView } from '../components/views/faq-view';
-import { EmergencyGuideView } from '../components/views/emergency-guide-view';
-import { SettingsView } from '../components/views/settings-view';
-import { QATestRunnerModal } from '../components/views/qa-test-runner-modal';
-import { HolisticBioDefenseGuide } from '../components/common/holistic-bio-defense-guide';
-import { TodayFamilyShieldView } from '../components/views/today-family-shield-view';
+import { I18nProvider } from '../../i18n';
+import { Header } from '../../components/common/header';
+import { Sidebar } from '../../components/common/sidebar';
+import { TabNav } from '../../components/common/tab-nav';
+import { FAQView } from '../../components/views/faq-view';
+import { EmergencyGuideView } from '../../components/views/emergency-guide-view';
+import { SettingsView } from '../../components/views/settings-view';
+import { QATestRunnerModal } from '../../components/views/qa-test-runner-modal';
+import { HolisticBioDefenseGuide } from '../../components/common/holistic-bio-defense-guide';
+import { TodayFamilyShieldView } from '../../components/views/today-family-shield-view';
 import {
   MOCK_FAMILY_PROFILE,
   MOCK_DIURNAL_FORECAST,
   MOCK_ROUTINE_PLAN,
-} from '../services/mock-data';
+} from '../../services/mock-data';
 
 describe('Frontend UI Views & Common Components Suite', () => {
   it('renders Header with AQI metrics, location selector, and triggers callbacks', () => {
@@ -177,6 +177,10 @@ describe('Frontend UI Views & Common Components Suite', () => {
     // After async verification completes
     const allPassedIndicator = await screen.findByText(/6 \/ 6 Gates Verified/);
     expect(allPassedIndicator).toBeDefined();
+
+    // Escape closes modal cleanly
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
   it('renders HolisticBioDefenseGuide with phytoremediation plants and dermatological protection', () => {

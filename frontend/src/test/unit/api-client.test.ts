@@ -8,8 +8,8 @@ import {
   serializeActivitiesToBackend,
   serializeFamilyToBackend,
   serializePlanToBackend,
-} from '../services/api-client';
-import { getRegionalFamilyProfile, MOCK_FAMILY_PROFILE } from '../services/mock-data';
+} from '../../services/api-client';
+import { getRegionalFamilyProfile, MOCK_FAMILY_PROFILE } from '../../services/mock-data';
 
 const DUMMY_ACTIVITIES = [
   {

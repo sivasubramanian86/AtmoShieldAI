@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-11-27
+
+### Added
+- **Frontend Test Pyramid & Headless Playwright E2E**: Organized `frontend/src/test/` into `unit/` (20 tests) and `integration/` (19 tests) at 100.00% coverage, plus real-browser Chromium E2E (`frontend/e2e/atmoshield.spec.ts`, `frontend/playwright.config.ts`) running against live FastAPI Uvicorn + Vite preview.
+- **WCAG 2.1 AA Accessibility Hardening**: Added `#main-content` skip link, `<footer role="contentinfo">`, `<nav aria-label>`, `role="dialog"` + `aria-modal="true"` + `Escape` dismissal across modals, `@media (prefers-reduced-motion: reduce)`, semantic shortcut `<button>` controls, `htmlFor`/`id` bindings, and non-blocking `aria-live="polite"` geolocation notices replacing `window.alert`.
+- **Non-Blocking Async & Bundle Efficiency**: Offloaded blocking Google GenAI & gTTS calls to `asyncio.to_thread` in `gemini_service.py` and `gemini_audio.py`; configured Vite `manualChunks` (`react-vendor`, `icons`, `i18n-locales`) eliminating >500 kB chunk warnings.
+- **Governance & Alignment Docs**: Added `docs/ALIGNMENT.md`, `docs/TESTING.md`, `scripts/verify_repo_size.ps1`, and CI `playwright-e2e-gate` + `< 10 MB` repo check.
+
+---
+
 ## [1.1.0] - 2026-11-27
 
 ### Added

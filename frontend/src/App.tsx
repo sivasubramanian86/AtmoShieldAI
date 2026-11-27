@@ -181,6 +181,12 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-smog-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-cyan-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-xl focus:font-bold"
+      >
+        Skip to main content
+      </a>
       {/* Persistent Left Sidebar */}
       <Sidebar
         activeTab={activeTab}
@@ -208,7 +214,7 @@ export const App: React.FC = () => {
         />
 
         {/* View Routing */}
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
           {errorBanner && (
             <div
               role="alert"
@@ -275,7 +281,7 @@ export const App: React.FC = () => {
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-slate-200 dark:border-smog-800 bg-white dark:bg-smog-900 px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
+        <footer role="contentinfo" className="border-t border-slate-200 dark:border-smog-800 bg-white dark:bg-smog-900 px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-bold text-slate-800 dark:text-slate-200">AtmoShieldAI</span>

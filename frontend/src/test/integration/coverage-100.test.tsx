@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { I18nProvider } from '../i18n';
-import { App } from '../App';
-import { Header } from '../components/common/header';
-import { HolisticBioDefenseGuide } from '../components/common/holistic-bio-defense-guide';
-import { PranaHologramAssistant } from '../components/common/prana-hologram-assistant';
-import { FamilyRadarView } from '../components/views/family-radar-view';
-import { FAQView } from '../components/views/faq-view';
-import { IAQStudioView } from '../components/views/iaq-studio-view';
-import { ImpactLedgerView } from '../components/views/impact-ledger-view';
-import { SettingsView } from '../components/views/settings-view';
-import { TodayAudioBriefingBar } from '../components/views/today-audio-briefing-bar';
-import { TodayFamilyShieldView } from '../components/views/today-family-shield-view';
-import { AtmoShieldApiClient } from '../services/api-client';
+import { I18nProvider } from '../../i18n';
+import { App } from '../../App';
+import { Header } from '../../components/common/header';
+import { HolisticBioDefenseGuide } from '../../components/common/holistic-bio-defense-guide';
+import { PranaHologramAssistant } from '../../components/common/prana-hologram-assistant';
+import { FamilyRadarView } from '../../components/views/family-radar-view';
+import { FAQView } from '../../components/views/faq-view';
+import { IAQStudioView } from '../../components/views/iaq-studio-view';
+import { ImpactLedgerView } from '../../components/views/impact-ledger-view';
+import { SettingsView } from '../../components/views/settings-view';
+import { TodayAudioBriefingBar } from '../../components/views/today-audio-briefing-bar';
+import { TodayFamilyShieldView } from '../../components/views/today-family-shield-view';
+import { AtmoShieldApiClient } from '../../services/api-client';
 import {
   getRegionalFamilyProfile,
   MOCK_DIURNAL_FORECAST,
@@ -20,7 +20,7 @@ import {
   MOCK_IAQ_RECOMMENDATION,
   MOCK_ROUTINE_PLAN,
   MOCK_VERIFIED_RECEIPT,
-} from '../services/mock-data';
+} from '../../services/mock-data';
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -157,8 +157,7 @@ describe('100% Statement/Function/Line Coverage Edge Paths', () => {
     unmount();
   }, 15000);
 
-  it('covers Header missing geolocation and AQI 150 / 250 color bands', () => {
-    vi.spyOn(window, 'alert').mockImplementation(() => {});
+  it('covers Header missing geolocation, accessible dismiss notice, and AQI 150 / 250 color bands', () => {
     Object.defineProperty(navigator, 'geolocation', { value: undefined, configurable: true });
 
     const { rerender } = render(
@@ -176,7 +175,10 @@ describe('100% Statement/Function/Line Coverage Edge Paths', () => {
       </I18nProvider>
     );
     fireEvent.click(screen.getByTitle(/Detect my GPS/i));
-    expect(window.alert).toHaveBeenCalled();
+    expect(screen.getByRole('status')).toBeDefined();
+    expect(screen.getByText(/Geolocation is not supported/i)).toBeDefined();
+    fireEvent.click(screen.getByLabelText('Dismiss location notice'));
+    expect(screen.queryByRole('status')).toBeNull();
 
     rerender(
       <I18nProvider>
@@ -231,7 +233,11 @@ describe('100% Statement/Function/Line Coverage Edge Paths', () => {
       </I18nProvider>
     );
 
-    // FamilyRadar: empty name early return, then age >= 65
+    // FamilyRadar: Escape closes modal, empty name early return, then age >= 65
+    fireEvent.click(screen.getByText(/Add Family Member/i));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+
     fireEvent.click(screen.getByText(/Add Family Member/i));
     fireEvent.click(screen.getByText('Save Member'));
     fireEvent.change(screen.getByPlaceholderText(/Priya Sharma/i), { target: { value: 'Dada Ji' } });

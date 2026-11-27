@@ -14,52 +14,55 @@ client = TestClient(app)
 async def test_generate_hologram_elder_guidance_fallback() -> None:
     """Verify GeminiService produces deterministic elder guidance when API key is unconfigured."""
     service = GeminiService()
+    service.trip_circuit_breaker()
+    try:
+        # English guidance
+        res_en = await service.generate_hologram_elder_guidance(
+            query="Is it safe for grandfather to go for morning walk?",
+            city="New Delhi",
+            elder_mode=True,
+            language="en",
+            voice_persona="kore",
+        )
+        assert res_en["city"] == "New Delhi"
+        assert res_en["language"] == "en"
+        assert res_en["voice_persona"] == "kore"
+        assert "audio_base64" in res_en
+        assert "visual_state" in res_en
+        assert "aura_color" in res_en
+        assert "safe_window" in res_en
+        assert len(res_en["suggested_actions"]) > 0
+        assert (
+            "Grandpa" in res_en["spoken_audio_script"]
+            or "Dada" in res_en["spoken_audio_script"]
+            or "elder" in res_en["spoken_audio_script"].lower()
+        )
 
-    # English guidance
-    res_en = await service.generate_hologram_elder_guidance(
-        query="Is it safe for grandfather to go for morning walk?",
-        city="New Delhi",
-        elder_mode=True,
-        language="en",
-        voice_persona="kore",
-    )
-    assert res_en["city"] == "New Delhi"
-    assert res_en["language"] == "en"
-    assert res_en["voice_persona"] == "kore"
-    assert "audio_base64" in res_en
-    assert "visual_state" in res_en
-    assert "aura_color" in res_en
-    assert "safe_window" in res_en
-    assert len(res_en["suggested_actions"]) > 0
-    assert (
-        "Grandpa" in res_en["spoken_audio_script"]
-        or "Dada" in res_en["spoken_audio_script"]
-        or "elder" in res_en["spoken_audio_script"].lower()
-    )
+        # Hindi guidance
+        res_hi = await service.generate_hologram_elder_guidance(
+            query="सुबह की सैर सुरक्षित है क्या?",
+            city="New Delhi",
+            elder_mode=True,
+            language="hi",
+        )
+        assert res_hi["language"] == "hi"
+        assert (
+            "नमस्ते दादाजी" in res_hi["spoken_audio_script"]
+            or "नमस्कार" in res_hi["spoken_audio_script"]
+            or "सैर" in res_hi["spoken_audio_script"]
+        )
 
-    # Hindi guidance
-    res_hi = await service.generate_hologram_elder_guidance(
-        query="सुबह की सैर सुरक्षित है क्या?",
-        city="New Delhi",
-        elder_mode=True,
-        language="hi",
-    )
-    assert res_hi["language"] == "hi"
-    assert (
-        "नमस्ते दादाजी" in res_hi["spoken_audio_script"]
-        or "नमस्कार" in res_hi["spoken_audio_script"]
-        or "सैर" in res_hi["spoken_audio_script"]
-    )
-
-    # Hazard emergency query
-    res_hazard = await service.generate_hologram_elder_guidance(
-        query="Severe breathing difficulty emergency",
-        city="New Delhi",
-        elder_mode=True,
-        language="en",
-    )
-    assert res_hazard["visual_state"] == "hazard"
-    assert res_hazard["aura_color"] == "#EF4444"
+        # Hazard emergency query
+        res_hazard = await service.generate_hologram_elder_guidance(
+            query="Severe breathing difficulty emergency",
+            city="New Delhi",
+            elder_mode=True,
+            language="en",
+        )
+        assert res_hazard["visual_state"] == "hazard"
+        assert res_hazard["aura_color"] == "#EF4444"
+    finally:
+        service.reset_circuit_breaker()
 
 
 @pytest.mark.unit

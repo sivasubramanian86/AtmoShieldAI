@@ -370,9 +370,10 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
       {/* 4. Action Shortcuts & Interventions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Shortcut 1: When Can I Go Outside */}
-        <div
+        <button
+          type="button"
           onClick={() => onNavigateTab('when-to-go-out')}
-          className="cursor-pointer bg-gradient-to-tr from-amber-500/10 to-orange-500/5 hover:from-amber-500/20 hover:to-orange-500/10 border border-amber-500/30 rounded-2xl p-5 transition shadow-sm hover:shadow"
+          className="w-full text-left cursor-pointer bg-gradient-to-tr from-amber-500/10 to-orange-500/5 hover:from-amber-500/20 hover:to-orange-500/10 border border-amber-500/30 rounded-2xl p-5 transition shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-amber-500"
         >
           <div className="flex items-center justify-between">
             <span className="p-2 rounded-xl bg-amber-500/20 text-amber-500">
@@ -386,12 +387,13 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Hour-by-hour sun timeline showing exactly when the smog lid lifts for play and walks.
           </p>
-        </div>
+        </button>
 
         {/* Shortcut 2: DIY Box Purifier */}
-        <div
+        <button
+          type="button"
           onClick={() => onNavigateTab('iaq-studio')}
-          className="cursor-pointer bg-gradient-to-tr from-cyan-500/10 to-teal-500/5 hover:from-cyan-500/20 hover:to-teal-500/10 border border-cyan-500/30 rounded-2xl p-5 transition shadow-sm hover:shadow"
+          className="w-full text-left cursor-pointer bg-gradient-to-tr from-cyan-500/10 to-teal-500/5 hover:from-cyan-500/20 hover:to-teal-500/10 border border-cyan-500/30 rounded-2xl p-5 transition shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-cyan-500"
         >
           <div className="flex items-center justify-between">
             <span className="p-2 rounded-xl bg-cyan-500/20 text-cyan-500">
@@ -407,12 +409,13 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Corsi-Rosenthal Box cleaner delivers 420 CFM — cleans your living room in 12 mins.
           </p>
-        </div>
+        </button>
 
         {/* Shortcut 3: Health Dividends */}
-        <div
+        <button
+          type="button"
           onClick={() => onNavigateTab('impact-ledger')}
-          className="cursor-pointer bg-gradient-to-tr from-emerald-500/10 to-teal-500/5 hover:from-emerald-500/20 hover:to-teal-500/10 border border-emerald-500/30 rounded-2xl p-5 transition shadow-sm hover:shadow"
+          className="w-full text-left cursor-pointer bg-gradient-to-tr from-emerald-500/10 to-teal-500/5 hover:from-emerald-500/20 hover:to-teal-500/10 border border-emerald-500/30 rounded-2xl p-5 transition shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-emerald-500"
         >
           <div className="flex items-center justify-between">
             <span className="p-2 rounded-xl bg-emerald-500/20 text-emerald-500">
@@ -428,7 +431,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             See total toxic smog prevented from entering your lungs & download your verified badge.
           </p>
-        </div>
+        </button>
       </div>
     </div>
   );

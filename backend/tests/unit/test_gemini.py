@@ -35,3 +35,31 @@ async def test_gemini_deterministic_fallback_with_rag_grounding() -> None:
     general_res = await service.generate_response("general atmospheric risk", tier=3)
     assert "atmoshieldai" in general_res.lower()
     service.reset_circuit_breaker()
+
+
+@pytest.mark.asyncio
+async def test_live_audio_stream_retry_exhaustion(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify synthesize_live_audio_base64 handles empty stream retry exhaustion cleanly."""
+    from types import SimpleNamespace
+
+    from google import genai
+
+    from backend.app.services.gemini_audio import synthesize_live_audio_base64
+
+    class _FailingLive:
+        def connect(self, **_kwargs: object) -> object:
+            raise RuntimeError("stream closed")
+
+    monkeypatch.setattr(
+        genai,
+        "Client",
+        lambda **_kwargs: SimpleNamespace(aio=SimpleNamespace(live=_FailingLive())),
+    )
+    audio = await synthesize_live_audio_base64(
+        text="Safe afternoon walk at 1 PM.",
+        project="demo",
+        location="us-central1",
+        live_model="gemini-live-2.5-flash",
+        fallback_tts=False,
+    )
+    assert audio == ""

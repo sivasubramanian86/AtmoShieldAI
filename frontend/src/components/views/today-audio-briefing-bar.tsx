@@ -178,6 +178,12 @@ export const TodayAudioBriefingBar: React.FC<TodayAudioBriefingBarProps> = ({
       {needsUserActivation && !isPlayingAudio && (
         <div
           onClick={() => handleToggleDailyAudioBriefing(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleToggleDailyAudioBriefing(true);
+            }
+          }}
           role="button"
           tabIndex={0}
           className="cursor-pointer bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white p-4 rounded-2xl shadow-xl border-2 border-emerald-300/40 flex items-center justify-between gap-4 transition-all"

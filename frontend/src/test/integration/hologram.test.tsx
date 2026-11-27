@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { I18nProvider } from '../i18n';
+import { I18nProvider } from '../../i18n';
 import {
   PranaHologramAssistant,
   PranaFloatingOrbButton,
-} from '../components/common/prana-hologram-assistant';
-import { AtmoShieldApiClient } from '../services/api-client';
+} from '../../components/common/prana-hologram-assistant';
+import { AtmoShieldApiClient } from '../../services/api-client';
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -205,7 +205,8 @@ describe('Prana 3D Hologram Assistant Component Suite', () => {
     });
     fireEvent.click(screen.getByText('Smog Lid Opening'));
     await waitFor(() => expect(lastAudio.src).toContain('data:audio/wav;base64'));
+    fireEvent.keyDown(window, { key: 'Escape' });
     fireEvent.click(screen.getByLabelText('Close Prana Assistant'));
-    expect(handleClose).toHaveBeenCalled();
+    expect(handleClose).toHaveBeenCalledTimes(2);
   });
 });

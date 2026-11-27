@@ -1,26 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { I18nProvider } from '../i18n';
-import { App } from '../App';
-import { ErrorBoundary } from '../components/common/error-boundary';
-import { Header } from '../components/common/header';
-import { ChronometerView } from '../components/views/chronometer-view';
-import { FamilyRadarView } from '../components/views/family-radar-view';
-import { RoutineShifterView } from '../components/views/routine-shifter-view';
-import { IAQStudioView } from '../components/views/iaq-studio-view';
-import { ImpactLedgerView } from '../components/views/impact-ledger-view';
-import { SettingsView } from '../components/views/settings-view';
-import { HolisticBioDefenseGuide } from '../components/common/holistic-bio-defense-guide';
-import { QATestRunnerModal } from '../components/views/qa-test-runner-modal';
-import { TodayAudioBriefingBar } from '../components/views/today-audio-briefing-bar';
-import { AtmoShieldApiClient } from '../services/api-client';
+import { I18nProvider } from '../../i18n';
+import { App } from '../../App';
+import { ErrorBoundary } from '../../components/common/error-boundary';
+import { Header } from '../../components/common/header';
+import { ChronometerView } from '../../components/views/chronometer-view';
+import { FamilyRadarView } from '../../components/views/family-radar-view';
+import { RoutineShifterView } from '../../components/views/routine-shifter-view';
+import { IAQStudioView } from '../../components/views/iaq-studio-view';
+import { ImpactLedgerView } from '../../components/views/impact-ledger-view';
+import { SettingsView } from '../../components/views/settings-view';
+import { HolisticBioDefenseGuide } from '../../components/common/holistic-bio-defense-guide';
+import { QATestRunnerModal } from '../../components/views/qa-test-runner-modal';
+import { TodayAudioBriefingBar } from '../../components/views/today-audio-briefing-bar';
+import { AtmoShieldApiClient } from '../../services/api-client';
 import {
   MOCK_DIURNAL_FORECAST,
   MOCK_FAMILY_PROFILE,
   MOCK_IAQ_RECOMMENDATION,
   MOCK_ROUTINE_PLAN,
   MOCK_VERIFIED_RECEIPT,
-} from '../services/mock-data';
+} from '../../services/mock-data';
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -202,7 +202,6 @@ describe('Full Frontend Views, App Shell, and ErrorBoundary Suite', () => {
   it('exercises Header GPS detection, AQI color bands, city/language selectors, and SettingsView', async () => {
     const onCityChange = vi.fn();
     const onUpdateFamily = vi.fn();
-    vi.spyOn(window, 'alert').mockImplementation(() => {});
     vi.spyOn(AtmoShieldApiClient, 'getDiurnalForecastByGps').mockResolvedValue(MOCK_DIURNAL_FORECAST);
     vi.spyOn(AtmoShieldApiClient, 'saveFamilyProfile').mockResolvedValue(MOCK_FAMILY_PROFILE);
 
@@ -301,6 +300,9 @@ describe('Full Frontend Views, App Shell, and ErrorBoundary Suite', () => {
     );
 
     await waitFor(() => expect(screen.getByText('Listen Now')).toBeDefined());
+    fireEvent.keyDown(screen.getByRole('button', { name: /Prana Spoken Air Briefing Ready/i }), {
+      key: 'Enter',
+    });
     act(() => {
       audioInstance.onplay?.();
       audioInstance.onended?.();

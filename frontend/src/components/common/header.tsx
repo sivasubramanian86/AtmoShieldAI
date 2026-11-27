@@ -45,10 +45,12 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { t, language, setLanguage, languages } = useTranslation();
   const [gpsDetecting, setGpsDetecting] = useState(false);
+  const [gpsNotice, setGpsNotice] = useState<string | null>(null);
 
   const handleGpsDetect = () => {
+    setGpsNotice(null);
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      alert('Geolocation is not supported by your browser.');
+      setGpsNotice('Geolocation is not supported by your browser.');
       return;
     }
     setGpsDetecting(true);
@@ -68,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
       },
       (err) => {
         setGpsDetecting(false);
-        alert(`Location detection failed: ${err.message}. Using current city.`);
+        setGpsNotice(`Location detection failed: ${err.message}. Using current city.`);
       },
       { timeout: 8000 }
     );
@@ -117,6 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
               {t.header.locationLabel}
             </span>
             <select
+              aria-label={t.header.locationLabel || 'Select City'}
               value={city}
               onChange={(e) => onCityChange(e.target.value)}
               className="text-xs font-bold bg-slate-100 dark:bg-smog-800 border border-slate-300 dark:border-smog-700 rounded-xl px-2.5 py-1.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 max-w-[170px] sm:max-w-[220px]"
@@ -162,6 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={handleGpsDetect}
               disabled={gpsDetecting}
+              aria-label="Detect GPS location"
               className="p-1.5 rounded-xl bg-slate-100 dark:bg-smog-800 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 border border-slate-300 dark:border-smog-700 transition flex items-center gap-1 text-[11px] font-semibold"
               title="Detect my GPS coordinates & nearest airshed"
             >
@@ -212,6 +216,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-smog-800 border border-slate-300 dark:border-smog-700 rounded-xl px-2 py-1">
             <Languages className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
             <select
+              aria-label={t.header.selectLanguage || 'Select Language'}
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
               className="text-xs font-bold bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
@@ -229,6 +234,7 @@ export const Header: React.FC<HeaderProps> = ({
           {onOpenHologram && (
             <button
               onClick={onOpenHologram}
+              aria-label="Open Prana 3D Hologram Assistant"
               className="flex items-center gap-1.5 bg-gradient-to-r from-cyan-500 via-indigo-600 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm transition active:scale-95 border border-cyan-400/30"
               title="Open Prana 3D Hologram Elder Assistant (Gemini 2.5 Flash Live)"
             >
@@ -250,6 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* SOS Ambulance */}
           <a
             href="tel:108"
+            aria-label={t.header.sosTooltip || 'Emergency Ambulance 108'}
             className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 transition shrink-0"
             title={t.header.sosTooltip}
           >
@@ -271,6 +278,24 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
       </div>
+      {gpsNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="mt-2 flex items-center justify-between rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-3 py-1.5 text-xs text-amber-800 dark:text-amber-200"
+        >
+          <span>{gpsNotice}</span>
+          <button
+            type="button"
+            onClick={() => setGpsNotice(null)}
+            className="ml-3 font-bold underline"
+            aria-label="Dismiss location notice"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
     </header>
   );
 };

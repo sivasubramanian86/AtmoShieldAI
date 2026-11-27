@@ -4,15 +4,15 @@
 
 | Category | Standard Enforced | Tooling / Check | Status |
 |---|---|---|---|
-| **Python Backend Tests** | 100.00% Statement Coverage (1,194 / 1,194) | `pytest` + `pytest-cov` | PASS (102 passed, 2 live ADC skipped) |
-| **Frontend Tests & Coverage** | 100.00% Statements, Functions & Lines | `vitest --coverage` + `@testing-library/react` | PASS (39/39) |
+| **Python Backend Tests** | 100.00% Statement Coverage (`backend/app`) | `pytest` + `pytest-cov` | PASS (102 passed, 2 live ADC skipped) |
+| **Frontend Unit & Integration** | 100.00% Statements, Functions & Lines (`unit/` + `integration/`) | `vitest --coverage` + `@testing-library/react` | PASS (39/39) |
+| **Frontend E2E Browser** | Headless Chromium full-stack flows (`e2e/atmoshield.spec.ts`) | `playwright test` against FastAPI + Vite preview | PASS (3/3) |
 | **AI Evaluation Suite** | 100.0 / 100.0 across 5 AI dimensions | `python evals/run_evals.py` | PASS (100/100) |
 | **Type Safety** | Mypy Strict Mode + TypeScript 5 Strict | `mypy` + `tsc --noEmit` | PASS (0 errors) |
 | **Linting & Formatting** | PEP8, Flake8, Black, Isort Standards | `ruff check` + `ruff format` | PASS (0 errors) |
-| **Security SAST** | AST Vulnerability Inspection | `bandit -r backend/app -ll -ii` | PASS (0 issues, 2,820 LOC) |
-| **Secret Scanning** | Git History & Working Tree Scan | `gitleaks` + `scripts/scan_secrets.py` | PASS (0 secrets) |
+| **Security SAST & Size** | AST Vulnerability Inspection & `< 10 MB` repo cap | `bandit` + `gitleaks` + `verify_repo_size.ps1` | PASS (0 issues) |
 | **Ignore & Deploy Hygiene** | `.gitignore`, `.dockerignore`, `.gcloudignore`, `firebase.json` | Cloud Run + Firebase Hosting | PASS |
-| **Documentation** | Architecture, API, Security & Operations | Markdown in `docs/` | PASS (100%) |
+| **Documentation** | Architecture, API, Alignment, Security & Testing | Markdown in `docs/` & root | PASS (100%) |
 
 ---
 
@@ -53,12 +53,14 @@ AtmoShieldAI/
 ├── evals/                       # Automated 5-dimension AI Evaluation Suite (100/100 score)
 ├── docs/                        # Engineering specifications & architecture
 ├── frontend/
+│   ├── e2e/                     # Headless Chromium Playwright E2E suite (`atmoshield.spec.ts`)
 │   ├── src/
 │   │   ├── components/          # Modular views, Prana 3D Hologram, Holistic Bio-Defense, ErrorBoundary
 │   │   ├── i18n/                # 10 Indian language dictionaries
 │   │   ├── services/            # Modular API client, normalizers, serializers, regional mock data
-│   │   └── test/                # 100% covered Vitest test suite
+│   │   └── test/                # 100% covered Vitest suite organized into `unit/` & `integration/`
 │   ├── package.json
+│   ├── playwright.config.ts
 │   └── vite.config.ts
 ├── scripts/                     # Local runners, verification suite, secret scan, Cloud Run deployers
 ├── .dockerignore                # Container build context exclusions

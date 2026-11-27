@@ -235,10 +235,36 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
     }
   };
 
+  const handleCloseAssistant = () => {
+    if (liveAudioRef.current) {
+      liveAudioRef.current.pause();
+      liveAudioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+    onClose();
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCloseAssistant();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="prana-dialog-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in"
+    >
       <div
         className={`bg-slate-900 border border-emerald-500/30 rounded-3xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 w-full ${
           isExpanded ? 'max-w-6xl h-[92vh]' : 'max-w-4xl h-[85vh]'
@@ -254,7 +280,10 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white tracking-wide flex items-center gap-1.5">
+                <h3
+                  id="prana-dialog-title"
+                  className="text-base font-bold text-white tracking-wide flex items-center gap-1.5"
+                >
                   <Sparkles className="h-4 w-4 text-emerald-400" />
                   Prana 3D Hologram Live Assistant
                 </h3>
@@ -295,6 +324,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
                 if (isSpeaking && window.speechSynthesis) window.speechSynthesis.cancel();
                 setSpeechEnabled(!speechEnabled);
               }}
+              aria-label={speechEnabled ? 'Mute Speech' : 'Enable Speech'}
               className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
               title={speechEnabled ? 'Mute Speech' : 'Enable Speech'}
             >
@@ -315,17 +345,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
 
             <button
               aria-label="Close Prana Assistant"
-              onClick={() => {
-                if (liveAudioRef.current) {
-                  liveAudioRef.current.pause();
-                  liveAudioRef.current = null;
-                }
-                if (typeof window !== 'undefined' && window.speechSynthesis) {
-                  window.speechSynthesis.cancel();
-                }
-                setIsSpeaking(false);
-                onClose();
-              }}
+              onClick={handleCloseAssistant}
               className="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-300 hover:text-rose-300 border border-slate-700 transition"
             >
               <X className="h-4 w-4" />
