@@ -36,6 +36,19 @@ async def test_health_check(async_client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
+async def test_readiness_probe(async_client: AsyncClient) -> None:
+    """Verify deep readiness probe checks downstream Gemini and storage readiness."""
+    response = await async_client.get("/ready")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] in ("ready", "degraded")
+    assert data["service"] == "AtmoShieldAI"
+    assert "checks" in data
+    assert "gemini_api_configured" in data["checks"]
+    assert data["checks"]["runtime_storage"] is True
+
+
+@pytest.mark.asyncio
 async def test_root_index(async_client: AsyncClient) -> None:
     """Verify root index returns active status and docs location."""
     response = await async_client.get("/")

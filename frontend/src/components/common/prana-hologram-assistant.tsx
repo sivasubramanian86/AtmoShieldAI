@@ -111,7 +111,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   const [visualState, setVisualState] = useState<'safe' | 'warning' | 'hazard'>('warning');
 
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionCustomInstance | null>(null);
   const liveAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {

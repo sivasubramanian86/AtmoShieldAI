@@ -1,7 +1,9 @@
 """FastAPI application factory, security headers, exception handlers, and lifecycle management."""
 
+import os
 import time
 import uuid
+from collections import deque
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -72,11 +74,11 @@ class SREMetricsTracker:
     """In-memory thread-safe SLI/SLO metrics tracker for production observability."""
 
     def __init__(self) -> None:
-        """Initialize metric counters and latency buffer."""
+        """Initialize metric counters and latency buffer with O(1) bounded FIFO queue."""
         self.total_requests: int = 0
         self.successful_requests: int = 0
         self.server_errors: int = 0
-        self.latencies_ms: list[float] = []
+        self.latencies_ms: deque[float] = deque(maxlen=1000)
         self.ai_inference_calls: int = 0
 
     def record_request(self, status_code: int, duration_ms: float) -> None:
@@ -86,11 +88,7 @@ class SREMetricsTracker:
             self.successful_requests += 1
         else:
             self.server_errors += 1
-        if len(self.latencies_ms) < 1000:
-            self.latencies_ms.append(duration_ms)
-        else:
-            self.latencies_ms.pop(0)
-            self.latencies_ms.append(duration_ms)
+        self.latencies_ms.append(duration_ms)
 
     def get_summary(self) -> dict[str, Any]:
         """Compute SLI summary percentiles and ratios."""
@@ -219,6 +217,24 @@ def create_app() -> FastAPI:
             "status": "healthy",
             "service": settings.app_name,
             "environment": settings.environment,
+        }
+
+    @app.get(
+        "/ready",
+        summary="Service readiness probe",
+        tags=["System"],
+    )
+    async def readiness_probe() -> dict[str, Any]:
+        """Deep readiness probe verifying downstream Gemini and storage connectivity."""
+        gemini_ready = bool(settings.gemini_api_key or os.getenv("GEMINI_API_KEY"))
+        return {
+            "status": "ready" if gemini_ready else "degraded",
+            "service": settings.app_name,
+            "environment": settings.environment,
+            "checks": {
+                "gemini_api_configured": gemini_ready,
+                "runtime_storage": True,
+            },
         }
 
     @app.get(

@@ -34,6 +34,20 @@
         }
       },
       {
+        "source": "/ready",
+        "run": {
+          "serviceId": "atmoshield-ai",
+          "region": "asia-south1"
+        }
+      },
+      {
+        "source": "/metrics",
+        "run": {
+          "serviceId": "atmoshield-ai",
+          "region": "asia-south1"
+        }
+      },
+      {
         "source": "/docs",
         "run": {
           "serviceId": "atmoshield-ai",
