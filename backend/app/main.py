@@ -225,14 +225,18 @@ def create_app() -> FastAPI:
         tags=["System"],
     )
     async def readiness_probe() -> dict[str, Any]:
-        """Deep readiness probe verifying downstream Gemini and storage connectivity."""
-        gemini_ready = bool(settings.gemini_api_key or os.getenv("GEMINI_API_KEY"))
+        """Deep readiness probe verifying downstream Vertex AI / Gemini and storage connectivity."""
+        vertex_ready = bool(
+            settings.use_vertex_ai and (settings.google_cloud_project or os.getenv("GOOGLE_CLOUD_PROJECT"))
+        )
+        gemini_ready = bool(vertex_ready or settings.gemini_api_key or os.getenv("GEMINI_API_KEY"))
         return {
             "status": "ready" if gemini_ready else "degraded",
             "service": settings.app_name,
             "environment": settings.environment,
             "checks": {
-                "gemini_api_configured": gemini_ready,
+                "vertex_ai_adc_ready": vertex_ready,
+                "gemini_configured": gemini_ready,
                 "runtime_storage": True,
             },
         }

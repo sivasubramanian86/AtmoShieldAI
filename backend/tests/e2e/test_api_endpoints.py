@@ -44,7 +44,8 @@ async def test_readiness_probe(async_client: AsyncClient) -> None:
     assert data["status"] in ("ready", "degraded")
     assert data["service"] == "AtmoShieldAI"
     assert "checks" in data
-    assert "gemini_api_configured" in data["checks"]
+    assert "gemini_configured" in data["checks"]
+    assert "vertex_ai_adc_ready" in data["checks"]
     assert data["checks"]["runtime_storage"] is True
 
 
