@@ -1,3 +1,13 @@
+/**
+ * @file settings-view.tsx
+ * @description Household Profile, City Geolocation, and Notification Settings View.
+ * Configures household demographic metadata, housing construction types (air tightness),
+ * urban neighborhood sensors, and WhatsApp/SMS alert preferences.
+ *
+ * @module components/views/settings-view
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import { Settings as SettingsIcon, MapPin, Home, Users, Bell, Save, Check } from 'lucide-react';
 import { FamilyProfile } from '../../types';
@@ -5,13 +15,28 @@ import { AtmoShieldApiClient } from '../../services/api-client';
 import { CITIES_CATALOG } from '../../types/cities';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Props contract for the SettingsView component.
+ */
 interface SettingsViewProps {
+  /** Current family profile state. */
   family: FamilyProfile;
+  /** Callback fired to persist updated family profile. */
   onUpdateFamily: (updated: FamilyProfile) => void;
+  /** Current city name. */
   city: string;
+  /** Callback fired when user switches city location. */
   onCityChange: (newCity: string) => void;
 }
 
+/**
+ * SettingsView Functional Component.
+ * Form controls allowing users to customize household name, urban district neighborhood,
+ * dwelling type (apartment vs standalone villa), and notification delivery toggles.
+ *
+ * @param props - SettingsViewProps configuration.
+ * @returns Rendered JSX element for the Settings view.
+ */
 export const SettingsView: React.FC<SettingsViewProps> = ({
   family,
   onUpdateFamily,

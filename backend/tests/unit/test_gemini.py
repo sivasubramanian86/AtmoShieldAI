@@ -63,3 +63,47 @@ async def test_live_audio_stream_retry_exhaustion(monkeypatch: pytest.MonkeyPatc
         fallback_tts=False,
     )
     assert audio == ""
+
+
+@pytest.mark.asyncio
+async def test_generate_text_async_model_exception_exhaustion(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify generate_response cascades to deterministic fallback when all candidate models fail."""
+    from types import SimpleNamespace
+
+    from google import genai
+
+    service = GeminiService()
+
+    class _FailingModels:
+        def generate_content(self, **_kwargs: object) -> object:
+            raise RuntimeError("Candidate model overloaded")
+
+    mock_client = SimpleNamespace(models=_FailingModels())
+    monkeypatch.setattr(genai, "Client", lambda **_kwargs: mock_client)
+    monkeypatch.setattr(service._settings, "use_vertex_ai", True)
+
+    res = await service.generate_response("optimize morning outdoor routine for runner", tier=2)
+    assert "inversion layer" in res.lower()
+
+
+@pytest.mark.asyncio
+async def test_generate_text_async_model_exception_exhaustion(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify generate_response cascades to deterministic fallback when all candidate models fail."""
+    from types import SimpleNamespace
+    from google import genai
+
+    service = GeminiService()
+
+    class _FailingModels:
+        def generate_content(self, **_kwargs: object) -> object:
+            raise RuntimeError("Candidate model overloaded")
+
+    mock_client = SimpleNamespace(models=_FailingModels())
+    monkeypatch.setattr(genai, "Client", lambda **_kwargs: mock_client)
+    monkeypatch.setattr(service._settings, "use_vertex_ai", True)
+
+    res = await service.generate_response("optimize morning outdoor routine for runner", tier=2)
+    assert "inversion layer" in res.lower()
+
+
+

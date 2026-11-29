@@ -1,3 +1,14 @@
+/**
+ * @file App.tsx
+ * @description Root Single Page Application (SPA) Component for AtmoShieldAI.
+ * Manages global application state (active tab, selected city, dark/light theme,
+ * diurnal forecasts, family demographic profiles, routine optimization plans,
+ * backend health polling, and live audio/hologram assistants).
+ *
+ * @module App
+ * @version 1.2.0
+ */
+
 import React, { useState, useEffect } from 'react';
 import { Sidebar } from './components/common/sidebar';
 import { Header } from './components/common/header';
@@ -33,6 +44,13 @@ import {
   VerifiedImpactReceipt,
 } from './types';
 
+/**
+ * App Root Component.
+ * Orchestrates navigation, theme persistence, live Cloud Run health synchronization,
+ * and renders the active feature view inside the responsive shell layout.
+ *
+ * @returns Root application JSX element.
+ */
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavTabId>('today-shield');
   const [city, setCity] = useState<string>(() => {

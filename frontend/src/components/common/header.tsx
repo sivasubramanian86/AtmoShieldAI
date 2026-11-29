@@ -1,3 +1,13 @@
+/**
+ * @file header.tsx
+ * @description Top navigation bar and command header for AtmoShieldAI.
+ * Houses city geolocation selector, real-time AQI badge, language selector (6 languages),
+ * light/dark theme toggle, live Google Cloud Run health status, and QA modal trigger.
+ *
+ * @module components/common/header
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import {
   Menu,
@@ -18,19 +28,40 @@ import { CITIES_CATALOG } from '../../types/cities';
 import { useTranslation } from '../../i18n';
 import { SupportedLanguage } from '../../i18n/types';
 
+/**
+ * Props contract for the Header component.
+ */
 interface HeaderProps {
+  /** Currently selected urban metropolis city name. */
   city: string;
+  /** Callback fired when user switches city from dropdown catalog. */
   onCityChange: (city: string) => void;
+  /** Current ambient particulate Air Quality Index (AQI). */
   currentAqi: number;
+  /** Current ambient PM2.5 concentration in ug/m3. */
   currentPm25: number;
+  /** Live Google Cloud Run backend health status and latency telemetry. */
   health: BackendHealthStatus;
+  /** Active dark/light theme state boolean. */
   isDark: boolean;
+  /** Callback to toggle between light and dark UI themes. */
   onToggleTheme: () => void;
+  /** Handler to open the In-App 6-gate QA verification modal. */
   onOpenTestModal: () => void;
+  /** Optional handler to toggle mobile slide-over navigation menu. */
   onToggleMobileMenu?: () => void;
+  /** Optional handler to trigger the Prana 3D Hologram Assistant. */
   onOpenHologram?: () => void;
 }
 
+/**
+ * Header Functional Component.
+ * Implements the global top bar with accessibility skip links, real-time AQI health metrics,
+ * city and language selectors, and live cloud status indicators.
+ *
+ * @param props - HeaderProps configuration.
+ * @returns Rendered JSX element for the application header.
+ */
 export const Header: React.FC<HeaderProps> = ({
   city,
   onCityChange,

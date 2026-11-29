@@ -1,13 +1,37 @@
+/**
+ * @file family-radar-view.tsx
+ * @description Demographic Family Health Shield and ICRP 66 Lung Dosimetry View.
+ * Implements the International Commission on Radiological Protection (ICRP 66)
+ * Human Respiratory Tract Model, computing actual minute ventilation rates (m3/min)
+ * and alveolar particulate deposition across infants, asthmatics, COPD elders, and pregnant mothers.
+ *
+ * @module components/views/family-radar-view
+ * @version 1.2.0
+ */
+
 import React, { useEffect, useState } from 'react';
 import { FamilyMember, FamilyProfile } from '../../types';
 import { Users, HeartPulse, Baby, ShieldAlert, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Props contract for the FamilyRadarView component.
+ */
 interface FamilyRadarViewProps {
+  /** Family profile containing household members, baseline metrics, and home characteristics. */
   family: FamilyProfile;
+  /** Callback fired when family members are added, updated, or removed. */
   onUpdateFamily: (updated: FamilyProfile) => void;
 }
 
+/**
+ * FamilyRadarView Functional Component.
+ * Displays member vulnerability cards, lung deposition multipliers, personal protection
+ * equipment recommendations, and an accessible modal to register new household members.
+ *
+ * @param props - FamilyRadarViewProps configuration.
+ * @returns Rendered JSX element for the Family Radar view.
+ */
 export const FamilyRadarView: React.FC<FamilyRadarViewProps> = ({ family, onUpdateFamily }) => {
   const { t } = useTranslation();
   const [showAddModal, setShowAddModal] = useState(false);

@@ -1,10 +1,26 @@
+/**
+ * @file iaq-studio-view.tsx
+ * @description DIY Indoor Air Quality (IAQ) Studio & Corsi-Rosenthal Purifier Calculator.
+ * Enables low- and middle-income families to perform Multi-Criteria Decision Analysis (MCDA),
+ * calculate required Clean Air Delivery Rates (CADR) and Air Changes per Hour (ACH),
+ * and assemble affordable DIY 4-filter MERV-13 purifiers for Rs 3,400 ($40) vs Rs 18,500 commercial units.
+ *
+ * @module components/views/iaq-studio-view
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import { IAQRecommendation } from '../../types';
 import { Wind, Wrench, ShieldCheck, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Props contract for the IAQStudioView component.
+ */
 interface IAQStudioViewProps {
+  /** Active IAQ filtration recommendation with bill-of-materials and CADR metrics. */
   recommendation: IAQRecommendation;
+  /** Async trigger to run an aerosol exchange audit with custom room dimensions. */
   onRunAudit: (params: {
     room_name: string;
     area_sqft: number;
@@ -13,9 +29,18 @@ interface IAQStudioViewProps {
     budget_inr: number;
     vulnerability_weight: number;
   }) => Promise<void>;
+  /** Loading state flag indicating whether the IAQ physicist agent is computing. */
   loading: boolean;
 }
 
+/**
+ * IAQStudioView Functional Component.
+ * Provides interactive room dimension sliders, Corsi-Rosenthal box fan assembly guides,
+ * localized INR cost breakdowns, and live Clean Air Delivery Rate (CADR) simulations.
+ *
+ * @param props - IAQStudioViewProps configuration.
+ * @returns Rendered JSX element for the IAQ Studio view.
+ */
 export const IAQStudioView: React.FC<IAQStudioViewProps> = ({
   recommendation,
   onRunAudit,

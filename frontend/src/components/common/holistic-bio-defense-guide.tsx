@@ -1,3 +1,14 @@
+/**
+ * @file holistic-bio-defense-guide.tsx
+ * @description Holistic Biological Smog Defense Guide for AtmoShieldAI.
+ * Formulates evidence-based guidelines covering NASA-backed phytoremediation air-purifying
+ * plants, dermatological barrier protection moisturizers (ceramides/squalane), mucosal airway
+ * defense (saline rinses/steam), and anti-inflammatory antioxidant dietary protocols.
+ *
+ * @module components/common/holistic-bio-defense-guide
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import {
   Leaf,
@@ -11,13 +22,23 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+/**
+ * Specification contract for air-purifying botanical phytoremediation plants.
+ */
 export interface PlantSpec {
+  /** Common English name of the botanical species. */
   name: string;
+  /** Binomial scientific classification name. */
   scientific: string;
+  /** Recommended indoor placement zone. */
   placement: 'bedroom' | 'living' | 'balcony';
+  /** Primary physiological and air-purification benefits. */
   benefits: string;
+  /** Horticultural watering and maintenance guidelines. */
   careTip: string;
+  /** Target volatile organic compounds and gaseous pollutants filtered. */
   airToxin: string;
+  /** Visual emoji representation. */
   icon: string;
 }
 
@@ -69,7 +90,23 @@ export const BIO_SHIELD_PLANTS: PlantSpec[] = [
   },
 ];
 
-export const HolisticBioDefenseGuide: React.FC<{ city: string }> = ({ city }) => {
+/**
+ * Props contract for the HolisticBioDefenseGuide component.
+ */
+interface HolisticBioDefenseGuideProps {
+  /** Currently selected urban metropolis city name. */
+  city: string;
+}
+
+/**
+ * HolisticBioDefenseGuide Functional Component.
+ * Implements a collapsible biological defense guide synthesizing botanical,
+ * dermatological, respiratory, and nutritional protocols for smog resilience.
+ *
+ * @param props - HolisticBioDefenseGuideProps containing city name.
+ * @returns Rendered JSX guide card.
+ */
+export const HolisticBioDefenseGuide: React.FC<HolisticBioDefenseGuideProps> = ({ city }) => {
   const [activeTab, setActiveTab] = useState<'plants' | 'dermatology' | 'airway' | 'diet'>('plants');
   const [plantFilter, setPlantFilter] = useState<'all' | 'bedroom' | 'living' | 'balcony'>('all');
   const [isExpanded, setIsExpanded] = useState<boolean>(true);

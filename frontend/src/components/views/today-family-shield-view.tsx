@@ -1,3 +1,14 @@
+/**
+ * @file today-family-shield-view.tsx
+ * @description Primary household overview dashboard view for AtmoShieldAI.
+ * Displays real-time diurnal atmospheric inversion status, safe sunshine activity window,
+ * household window sealing status, Berkeley Earth cigarette avoidance metrics,
+ * multimodal audio briefings, and WhatsApp community health sharing.
+ *
+ * @module components/views/today-family-shield-view
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import {
   ShieldAlert,
@@ -20,15 +31,32 @@ import { useTranslation } from '../../i18n';
 import { HolisticBioDefenseGuide } from '../common/holistic-bio-defense-guide';
 import { TodayAudioBriefingBar } from './today-audio-briefing-bar';
 
+/**
+ * Props contract for the TodayFamilyShieldView component.
+ */
 interface TodayFamilyShieldViewProps {
+  /** Diurnal atmospheric boundary layer forecast and hourly hazard trajectory. */
   forecast: DiurnalForecast;
+  /** Household demographic profiles and physiological cohort data. */
   family: FamilyProfile;
+  /** Calibrated multi-agent routine chrono-optimization plan. */
   plan: RoutineOptimizationPlan;
+  /** Handler to navigate between dashboard tabs. */
   onNavigateTab: (tab: NavTabId) => void;
+  /** Active urban metropolis city name. */
   city: string;
+  /** Optional handler to trigger the Prana 3D Hologram Assistant. */
   onOpenHologram?: () => void;
 }
 
+/**
+ * TodayFamilyShieldView Functional Component.
+ * Synthesizes all environmental and physiological parameters into an actionable,
+ * plain-language daily family protection plan with one-click actions and audio briefings.
+ *
+ * @param props - TodayFamilyShieldViewProps configuration.
+ * @returns Rendered JSX element for the home view.
+ */
 export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
   forecast,
   family,

@@ -86,8 +86,9 @@ async def synthesize_live_audio_base64(
             ),
         )
         prompt = (
-            f"Please read the following script aloud with a clear, elegant, articulate, and natural female voice ({vname}). "
-            "Speak at a steady, natural pace with clear pauses. "
+            f"Speak the following script in a warm, compassionate, conversational female voice ({vname}), "
+            "like a thoughtful guide speaking directly to one family. Use natural Indian English intonation, "
+            "gentle pauses, and light emphasis on practical actions. Sound reassuring and engaging, not like a news announcer. "
             "Output ONLY the spoken voiceover verbatim matching this text. Do not add sound effects or background noise:\n\n"
             + clean_text[:600]
         )

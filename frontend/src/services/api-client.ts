@@ -1,3 +1,14 @@
+/**
+ * @file api-client.ts
+ * @description Typed REST API Client and Offline Mock Normalizer for AtmoShieldAI.
+ * Connects frontend views to Google Cloud Run FastAPI endpoints (`/api/v1/telemetry`,
+ * `/api/v1/routines`, `/api/v1/iaq`, `/api/v1/impact`, `/health`), handling timeout
+ * abort signals, snake_case/camelCase bidirectional serialization, and seamless mock fallbacks.
+ *
+ * @module services/api-client
+ * @version 1.2.0
+ */
+
 import {
   DiurnalForecast,
   FamilyProfile,
@@ -40,28 +51,60 @@ export {
 
 const BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL || '';
 
+/**
+ * Health telemetry contract for the FastAPI ASGI backend service.
+ */
 export interface BackendHealthStatus {
+  /** Connectivity state indicating whether the backend responded with HTTP 200. */
   online: boolean;
+  /** Service identifier string reported by the health endpoint. */
   service: string;
+  /** ISO 8601 server timestamp. */
   timestamp: string;
+  /** Measured round-trip network latency in milliseconds. */
   latencyMs: number;
 }
 
+/**
+ * Holographic chat response contract returned by the Prana assistant endpoint.
+ */
 export interface HologramChatResult {
+  /** AI model version utilized for inference (e.g. 'gemini-2.5-flash'). */
   model_used: string;
+  /** Contextual urban metropolis city name. */
   city: string;
+  /** Selected response language code. */
   language: string;
+  /** Voice persona utilized for audio synthesis. */
   voice_persona?: string;
+  /** Plain text transcript of the spoken advice. */
   spoken_audio_script: string;
+  /** Base64-encoded PCM/WAV streaming audio payload. */
   audio_base64?: string;
+  /** Audio MIME format (e.g. 'audio/wav;rate=24000'). */
   audio_format?: string;
+  /** Visual indicator state driving 3D orb rendering. */
   visual_state: 'safe' | 'warning' | 'hazard';
+  /** Hex aura color code for atmospheric ambient glow. */
   aura_color: string;
+  /** Summary of the upcoming clean-air thermal window. */
   safe_window: string;
+  /** Actionable bulleted health recommendations. */
   suggested_actions: string[];
 }
 
+/**
+ * AtmoShieldApiClient Class.
+ * Encapsulates all network communication between the frontend React application
+ * and the Google Cloud Run FastAPI microservice, providing robust error handling,
+ * automatic mock fallbacks when offline, and performance telemetry.
+ */
 export class AtmoShieldApiClient {
+  /**
+   * Probes backend health endpoint and measures round-trip latency.
+   *
+   * @returns Promise resolving to BackendHealthStatus telemetry.
+   */
   static async checkHealth(): Promise<BackendHealthStatus> {
     const start = performance.now();
     try {

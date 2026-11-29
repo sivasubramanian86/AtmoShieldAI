@@ -1,3 +1,14 @@
+/**
+ * @file prana-hologram-assistant.tsx
+ * @description Prana 3D Multilingual Holographic Conversational Health Assistant.
+ * Provides real-time speech and text interaction powered by Google Vertex AI Gemini 2.5 Flash
+ * and Gemini Audio API, audio-reactive 3D particle orb rendering, elder care presets,
+ * and guided atmospheric health steps across 6 Indic languages.
+ *
+ * @module components/common/prana-hologram-assistant
+ * @version 1.2.0
+ */
+
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
@@ -29,13 +40,28 @@ import { PranaOrbCanvas } from './prana-orb-canvas';
 export { PRANA_ELDER_QUICK_PROMPTS, PRANA_GUIDED_STEPS } from './prana-constants';
 export { PranaFloatingOrbButton } from './prana-orb-canvas';
 
+/**
+ * Props contract for the PranaHologramAssistant modal component.
+ */
 interface PranaHologramAssistantProps {
+  /** Currently active urban metropolis city context. */
   city: string;
+  /** Visibility state boolean indicating whether the modal dialog is open. */
   isOpen: boolean;
+  /** Dismissal handler to close the modal dialog. */
   onClose: () => void;
+  /** Optional callback to navigate to a target dashboard tab from assistant recommendations. */
   onNavigateTab?: (tabId: string) => void;
 }
 
+/**
+ * PranaHologramAssistant Functional Component.
+ * Implements an accessible, conversational public health AI assistant with audio-reactive
+ * 3D canvas visuals, bilingual neural voice output, and elder-friendly simplified prompts.
+ *
+ * @param props - PranaHologramAssistantProps configuration.
+ * @returns Rendered JSX element or null when closed.
+ */
 export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   city,
   isOpen,

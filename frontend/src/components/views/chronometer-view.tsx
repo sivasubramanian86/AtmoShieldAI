@@ -1,3 +1,14 @@
+/**
+ * @file chronometer-view.tsx
+ * @description Diurnal Boundary Layer Inversion Chronometer View for AtmoShieldAI.
+ * Visualizes the 24-hour diurnal planetary boundary layer (PBL) altitude curve,
+ * modeling nocturnal ground-level entrapment (< 220m) versus afternoon solar convective
+ * clearance valleys (> 1,100m) where particulate concentration drops by up to 65%.
+ *
+ * @module components/views/chronometer-view
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import { DiurnalForecast } from '../../types';
 import { useTranslation } from '../../i18n';
@@ -15,10 +26,22 @@ import {
   Bike,
 } from 'lucide-react';
 
+/**
+ * Props contract for the ChronometerView component.
+ */
 interface ChronometerViewProps {
+  /** Diurnal atmospheric boundary layer forecast containing 24-hour trajectory array. */
   forecast: DiurnalForecast;
 }
 
+/**
+ * ChronometerView Functional Component.
+ * Implements an interactive 24-hour hour scrubber, SVG planetary boundary layer height graph,
+ * and cohort-specific activity safety recommendations for the selected hour.
+ *
+ * @param props - ChronometerViewProps containing forecast data.
+ * @returns Rendered JSX element for the Chronometer view.
+ */
 export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) => {
   const { t } = useTranslation();
   const currentSystemHour = new Date().getHours();

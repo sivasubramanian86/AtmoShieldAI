@@ -1,12 +1,35 @@
+/**
+ * @file impact-ledger-view.tsx
+ * @description Cryptographic Impact Ledger and Berkeley Earth Exposure Equivalence View.
+ * Displays mathematically verified microgram (ug) particulate matter avoided by the household,
+ * converts mass into Berkeley Earth cigarette equivalents (22 ug/m3 * 24h = 1 cigarette),
+ * and issues tamper-evident SHA-256 verifiable JSON receipts for health audits and wellness credits.
+ *
+ * @module components/views/impact-ledger-view
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import { VerifiedImpactReceipt } from '../../types';
 import { Award, ShieldCheck, Copy, Check, Download, Cigarette, Hash } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Props contract for the ImpactLedgerView component.
+ */
 interface ImpactLedgerViewProps {
+  /** Verified impact receipt containing microgram savings, cigarette metrics, and SHA-256 hash. */
   receipt: VerifiedImpactReceipt;
 }
 
+/**
+ * ImpactLedgerView Functional Component.
+ * Presents cryptographic proof of health savings, individual household member breakdowns,
+ * JSON receipt downloads, and one-click cryptographic hash clipboard copying.
+ *
+ * @param props - ImpactLedgerViewProps containing the verified receipt.
+ * @returns Rendered JSX element for the Impact Ledger view.
+ */
 export const ImpactLedgerView: React.FC<ImpactLedgerViewProps> = ({ receipt }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);

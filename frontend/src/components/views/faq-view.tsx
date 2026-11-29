@@ -1,16 +1,42 @@
+/**
+ * @file faq-view.tsx
+ * @description Educational Air Quality & Atmospheric Science FAQ View for AtmoShieldAI.
+ * Debunks pervasive air pollution myths (e.g. morning walks are healthy in winter, cloth masks protect lungs)
+ * and answers common family health questions across categories: Kids & Students, Parents & Home, Elders & Health.
+ *
+ * @module components/views/faq-view
+ * @version 1.2.0
+ */
+
 import React, { useState } from 'react';
 import { HelpCircle, ChevronDown, Sparkles, BookOpen, ShieldCheck } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Specification contract for an educational FAQ item.
+ */
 interface FAQItem {
+  /** Unique FAQ identifier. */
   id: string;
+  /** Category grouping name (e.g. Kids, Parents, Elders). */
   category: string;
+  /** The question prompt asked by citizens. */
   question: string;
+  /** In-depth scientific explanation grounded in atmospheric physics and physiology. */
   answer: string;
+  /** Optional common myth debunked by this item. */
   mythBusted?: string;
+  /** Actionable rule-of-thumb takeaway for families. */
   takeaway: string;
 }
 
+/**
+ * FAQView Functional Component.
+ * Implements an interactive accordion with category filters, myth-busting badges,
+ * and plain-language scientific explanations translated across 6 Indic languages.
+ *
+ * @returns Rendered JSX element for the FAQ view.
+ */
 export const FAQView: React.FC = () => {
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');

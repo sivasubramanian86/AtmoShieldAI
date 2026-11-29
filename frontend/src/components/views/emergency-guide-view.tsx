@@ -1,3 +1,14 @@
+/**
+ * @file emergency-guide-view.tsx
+ * @description Code Red Hazardous Smog Emergency Response Guide for AtmoShieldAI.
+ * Formulates clinical protocols for severe air pollution spikes (AQI 500+ / Hazardous),
+ * providing emergency medical telephone hotlines (108 Ambulance, 102 Helpline),
+ * acute respiratory distress triage signs, and household emergency mitigation protocols.
+ *
+ * @module components/views/emergency-guide-view
+ * @version 1.2.0
+ */
+
 import React from 'react';
 import {
   AlertOctagon,
@@ -9,6 +20,13 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 
+/**
+ * EmergencyGuideView Functional Component.
+ * Presents high-contrast critical medical guidance, telephone escalation triggers,
+ * red-flag symptom checklists for asthmatics and elderly citizens, and room-sealing protocols.
+ *
+ * @returns Rendered JSX element for the Emergency Guide view.
+ */
 export const EmergencyGuideView: React.FC = () => {
   const { t } = useTranslation();
 

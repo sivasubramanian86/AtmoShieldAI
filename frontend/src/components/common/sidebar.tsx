@@ -1,3 +1,14 @@
+/**
+ * @file sidebar.tsx
+ * @description Primary left-hand navigation sidebar for AtmoShieldAI.
+ * Organizes application features into logical groups (Daily Protection, Optimization,
+ * Trust & Emergency, System), displays live backend status and QA modal trigger,
+ * and handles responsive slide-over drawer behavior on mobile viewports.
+ *
+ * @module components/common/sidebar
+ * @version 1.2.0
+ */
+
 import React from 'react';
 import {
   Shield,
@@ -18,29 +29,60 @@ import { NavTabId } from '../../types';
 import { BackendHealthStatus } from '../../services/api-client';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Props contract for the primary Sidebar component.
+ */
 interface SidebarProps {
+  /** Currently active navigation tab identifier. */
   activeTab: NavTabId;
+  /** Callback to switch active view when a nav item is clicked. */
   onTabChange: (tab: NavTabId) => void;
+  /** Live Google Cloud Run backend health status and latency telemetry. */
   health: BackendHealthStatus;
+  /** Action handler to open the In-App QA Test Runner modal. */
   onOpenTestModal: () => void;
+  /** Flag indicating whether the mobile drawer is open. */
   isOpenMobile: boolean;
+  /** Callback fired to close the mobile slide-over navigation drawer. */
   onCloseMobile: () => void;
 }
 
+/**
+ * Navigation item specification contract.
+ */
 interface NavItemDef {
+  /** Unique tab identifier. */
   id: NavTabId;
+  /** Primary label displayed for the navigation link. */
   label: string;
+  /** Explanatory sublabel summarizing feature value. */
   sublabel: string;
+  /** Lucide icon component. */
   icon: React.ComponentType<{ className?: string }>;
+  /** Optional badge text (e.g. 'Today', 'Save 81%'). */
   badge?: string;
+  /** Tailwind CSS styling classes for badge rendering. */
   badgeColor?: string;
 }
 
+/**
+ * Logical grouping of navigation items with a category heading.
+ */
 interface NavGroupDef {
+  /** Category header title. */
   category: string;
+  /** Navigation item definitions belonging to this group. */
   items: NavItemDef[];
 }
 
+/**
+ * Sidebar Navigation Component.
+ * Implements desktop sticky sidebar and mobile responsive modal slide-over with
+ * full WCAG accessibility, category groups, and live Google Cloud Run health status.
+ *
+ * @param props - Component configuration props.
+ * @returns Rendered JSX element for the application navigation sidebar.
+ */
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onTabChange,

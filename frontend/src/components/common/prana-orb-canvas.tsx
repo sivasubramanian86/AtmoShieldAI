@@ -1,8 +1,34 @@
+/**
+ * @file prana-orb-canvas.tsx
+ * @description HTML5 Canvas 3D Particle Orb Renderer and Floating Trigger Button for Prana Assistant.
+ * Renders an interactive, rotating spherical particle cloud that visually shifts colors
+ * between safe (emerald), warning (amber), and hazard (rose) based on live air quality.
+ *
+ * @module components/common/prana-orb-canvas
+ * @version 1.2.0
+ */
+
 import React, { useEffect, useRef } from 'react';
 import { Activity, Sparkles } from 'lucide-react';
 import { Particle3D } from './prana-constants';
 
-export const PranaOrbCanvas: React.FC<{ visualState: 'safe' | 'warning' | 'hazard' }> = ({
+/**
+ * Props contract for the 3D particle canvas component.
+ */
+interface PranaOrbCanvasProps {
+  /** Atmospheric health visual indicator state controlling particle tinting. */
+  visualState: 'safe' | 'warning' | 'hazard';
+}
+
+/**
+ * PranaOrbCanvas Functional Component.
+ * Animates a 3D point cloud projected onto a 2D canvas with orbital rotation,
+ * dynamic perspective projection, and health-state color transitions.
+ *
+ * @param props - PranaOrbCanvasProps with visualState.
+ * @returns Canvas JSX element.
+ */
+export const PranaOrbCanvas: React.FC<PranaOrbCanvasProps> = ({
   visualState,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -119,10 +145,28 @@ export const PranaOrbCanvas: React.FC<{ visualState: 'safe' | 'warning' | 'hazar
   );
 };
 
-export const PranaFloatingOrbButton: React.FC<{
+/**
+ * Props contract for the floating orb trigger button.
+ */
+interface PranaFloatingOrbButtonProps {
+  /** Click handler to launch the full-screen Prana assistant modal. */
   onOpen: () => void;
+  /** Optional visual health state determining the button glow effect. */
   visualState?: 'safe' | 'warning' | 'hazard';
-}> = ({ onOpen, visualState = 'safe' }) => {
+}
+
+/**
+ * PranaFloatingOrbButton Functional Component.
+ * Fixed-position floating action button in the bottom-right viewport with
+ * glowing radial gradients and pulsating indicators.
+ *
+ * @param props - PranaFloatingOrbButtonProps with onOpen and visualState.
+ * @returns Button JSX element.
+ */
+export const PranaFloatingOrbButton: React.FC<PranaFloatingOrbButtonProps> = ({
+  onOpen,
+  visualState = 'safe',
+}) => {
   const glowShadow =
     visualState === 'hazard'
       ? 'shadow-[0_0_25px_rgba(239,68,68,0.5)]'

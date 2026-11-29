@@ -1,3 +1,14 @@
+/**
+ * @file mock-data.ts
+ * @description Deterministic Regional Telemetry and Demographic Mock Dataset for AtmoShieldAI.
+ * Provides realistic meteorological diurnal inversion curves, ICRP 66 demographic profiles,
+ * DIY Corsi-Rosenthal BOM recommendations, and verified SHA-256 impact receipts
+ * for New Delhi, Lahore, Dhaka, Beijing, and Kathmandu.
+ *
+ * @module services/mock-data
+ * @version 1.2.0
+ */
+
 import { DiurnalForecast, FamilyProfile, IAQRecommendation, RoutineOptimizationPlan, VerifiedImpactReceipt } from '../types';
 
 export const MOCK_DIURNAL_FORECAST: DiurnalForecast = {

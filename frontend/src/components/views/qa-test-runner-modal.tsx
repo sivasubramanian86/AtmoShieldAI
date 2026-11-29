@@ -1,22 +1,55 @@
+/**
+ * @file qa-test-runner-modal.tsx
+ * @description In-App 6-Gate Automated QA Verification Modal for AtmoShieldAI.
+ * Directly executes live verification assertions against the running backend:
+ * validating ASGI health latency, diurnal boundary layer physics, ICRP 66 dosimetry,
+ * OWASP SAIF security invariants, CORS policies, and multi-agent workflow DAG execution.
+ *
+ * @module components/views/qa-test-runner-modal
+ * @version 1.2.0
+ */
+
 import React, { useEffect, useState } from 'react';
 import { X, Play, CheckCircle2, AlertTriangle, ShieldCheck, Cpu } from 'lucide-react';
 import { AtmoShieldApiClient } from '../../services/api-client';
 import { useTranslation } from '../../i18n';
 
+/**
+ * Specification contract for an automated QA evaluation gate item.
+ */
 interface QATestItem {
+  /** Unique test gate identifier. */
   id: string;
+  /** Human-readable description of the architectural or scientific assertion. */
   name: string;
+  /** Category grouping for the test gate. */
   category: 'Physics' | 'Security' | 'Architecture' | 'E2E DAG';
+  /** Execution lifecycle state. */
   status: 'idle' | 'running' | 'passed' | 'failed';
+  /** Execution elapsed duration in milliseconds. */
   durationMs?: number;
+  /** Assertion evidence, status codes, or mathematical proofs returned by the runner. */
   details?: string;
 }
 
+/**
+ * Props contract for the QATestRunnerModal component.
+ */
 interface QATestRunnerModalProps {
+  /** Visibility state boolean indicating whether the modal dialog is rendered. */
   isOpen: boolean;
+  /** Dismissal handler to close the modal dialog. */
   onClose: () => void;
 }
 
+/**
+ * QATestRunnerModal Functional Component.
+ * Implements a WCAG 2.1 AA compliant modal dialog (`role="dialog"`, `aria-modal="true"`)
+ * with keyboard Escape trapping and live execution of 6 automated verification gates.
+ *
+ * @param props - QATestRunnerModalProps containing isOpen and onClose handlers.
+ * @returns Rendered JSX modal dialog or null when closed.
+ */
 export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
   const [tests, setTests] = useState<QATestItem[]>([

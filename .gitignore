@@ -102,6 +102,17 @@ scratch/
 *.mp3
 !frontend/public/favicon.ico
 
+# Submission & Social Launch Collateral (Never commit)
+docs/DEMO_SCRIPT.md
+docs/LINKEDIN_POST.md
+docs/SUBMISSION.md
+docs/YOUTUBE_METADATA.md
+docs/YOUTUBE_UPLOAD.md
+docs/HACK2SKILL_SUBMISSION_ANSWERS.md
+docs/demo/
+scripts/generate_demo_audio.py
+scripts/record_demo_video.py
+
 # Playwright artifacts
 frontend/playwright-report/
 frontend/test-results/
@@ -109,3 +120,4 @@ playwright-report/
 test-results/
 
 .projectmem/
+.codegraph/

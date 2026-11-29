@@ -1,14 +1,9 @@
-> [!NOTE]
-> **OFFICIAL PORTFOLIO SHOWCASE BY SIVASUBRAMANIAN**  
-> **Original Creator & Copyright Holder:** Sivasubramanian ([@sivasubramanian86](https://github.com/sivasubramanian86))  
-> **Provenance & IP Notice:** This repository is proprietary source-available research and showcase code under the **Proprietary Source-Available & Anti-Plagiarism License (v1.0)**.  
-> **Contest & Hackathon Ban:** Strictly forbidden to submit, copy, scrape, re-license, or re-host this project, in whole or in part, to any hackathon, competition, or contest under another identity. Full forensic git commit ledgers and cryptographic timestamps are recorded.
-
 # 🛡️ AtmoShieldAI
 ### Diurnal Boundary Layer Resilience Swarm & Deterministic Exposure Shield
-**PromptWars Challenge 6: Urban Air Quality Assistant**
+**PromptWars Virtual 2026 — [Challenge 6] Urban Air Quality Assistant**  
+**Tagline:** *"Protecting Lungs with Atmospheric Boundary Layer Physics, Human Respiratory Dosimetry & Google Cloud AI Swarms."*
 
-[![License: Proprietary](https://img.shields.io/badge/License-Proprietary_Source--Available_v1.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI/CD Quality Gates](https://github.com/sivasubramanian86/AtmoShieldAI/actions/workflows/ci.yml/badge.svg)](https://github.com/sivasubramanian86/AtmoShieldAI/actions)
 [![Security Policy](https://img.shields.io/badge/Security-SAIF_Hardened-success.svg)](SECURITY.md)
 [![Accessibility](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-purple.svg)](ACCESSIBILITY.md)
@@ -280,6 +275,8 @@ AtmoShieldAI maintains enterprise GitHub standards:
 
 ---
 
-## 📄 License & Intellectual Property
-Licensed under the **Proprietary Source-Available Portfolio & Anti-Plagiarism License (v1.0)**.  
-Copyright © 2026 Sivasubramanian. All rights reserved.
+## 📄 License & Provenance
+Licensed under the **Apache License, Version 2.0** (the "License").  
+You may obtain a copy of the License in the [LICENSE](LICENSE) file or at http://www.apache.org/licenses/LICENSE-2.0.  
+Copyright © 2026 Sivasubramanian ([@sivasubramanian86](https://github.com/sivasubramanian86)). All rights reserved.  
+*Engineered exclusively for PromptWars Virtual 2026 (Hack2Skill Challenge 6: Urban Air Quality Assistant).*
