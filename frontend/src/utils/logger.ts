@@ -13,7 +13,19 @@ export interface StructuredLogPayload {
   timestamp: string;
 }
 
+interface ImportMetaWithEnv {
+  env?: {
+    DEV?: boolean;
+    MODE?: string;
+    PROD?: boolean;
+  };
+}
+
 class AppLogger {
+  private isDev(): boolean {
+    return Boolean(((import.meta as unknown) as ImportMetaWithEnv)?.env?.DEV);
+  }
+
   private formatLog(level: LogLevel, message: string, context?: Record<string, unknown>): StructuredLogPayload {
     return {
       level,
@@ -25,7 +37,7 @@ class AppLogger {
 
   info(message: string, context?: Record<string, unknown>): void {
     const payload = this.formatLog('info', message, context);
-    if (import.meta.env?.DEV) {
+    if (this.isDev()) {
       // In development mode only
       void payload;
     }
@@ -33,7 +45,7 @@ class AppLogger {
 
   warn(message: string, context?: Record<string, unknown>): void {
     const payload = this.formatLog('warn', message, context);
-    if (import.meta.env?.DEV) {
+    if (this.isDev()) {
       void payload;
     }
   }
