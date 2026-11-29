@@ -1,3 +1,10 @@
+/**
+ * @fileoverview AtmoShieldAI Frontend Unit Test Suite - API Client & Data Normalizers
+ *
+ * Verifies HTTP serialization, error resilience, fallback handling,
+ * and data normalization across all backend API contracts and regional profiles.
+ */
+
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import {
   AtmoShieldApiClient,

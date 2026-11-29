@@ -1,3 +1,10 @@
+/**
+ * @fileoverview AtmoShieldAI Frontend Integration Test Suite - Views & Application Navigation
+ *
+ * Verifies end-to-end component mounting, view transitions, tab switching,
+ * regional preset hydration, and full-app state updates under simulated user actions.
+ */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { I18nProvider } from '../../i18n';

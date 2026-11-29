@@ -1,3 +1,10 @@
+/**
+ * @fileoverview AtmoShieldAI Frontend Integration Test Suite - Prana Hologram & Floating Orb
+ *
+ * Verifies HTML5 canvas animation loop, state machine transitions,
+ * conversational streaming dialogue, and multimodal audio feedback triggers.
+ */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { I18nProvider } from '../../i18n';

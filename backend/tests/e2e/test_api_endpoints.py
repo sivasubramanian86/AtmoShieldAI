@@ -100,6 +100,7 @@ async def test_atmoshield_exception_handler(async_client: AsyncClient) -> None:
 
     @app.get("/test-exception-trigger")
     def trigger_error() -> None:
+        """Trigger an intentional AtmoShieldException for handler verification."""
         raise AtmoShieldException("Custom test error message", status_code=418)
 
     response = await async_client.get("/test-exception-trigger")

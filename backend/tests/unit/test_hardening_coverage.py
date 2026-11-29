@@ -68,6 +68,8 @@ async def test_gemini_live_audio_partial_pcm_recovery_and_gtts_fallback() -> Non
     """Verify partial PCM chunk recovery on retry 2 and gTTS MP3 fallback + error resilience."""
 
     class FlakySession:
+        """Mock Gemini live session simulating mid-stream transient chunk drops."""
+
         def __init__(self, fail_after_chunk: bool) -> None:
             self._fail = fail_after_chunk
 
@@ -78,9 +80,11 @@ async def test_gemini_live_audio_partial_pcm_recovery_and_gtts_fallback() -> Non
             pass
 
         async def send(self, input: str, end_of_turn: bool = True) -> None:
+            """Simulate sending input to flaky session."""
             pass
 
         async def receive(self) -> AsyncGenerator[MagicMock, None]:
+            """Yield partial audio chunks before simulated disconnection."""
             resp = MagicMock()
             part = MagicMock()
             part.inline_data = MagicMock()
@@ -107,12 +111,15 @@ async def test_gemini_live_audio_partial_pcm_recovery_and_gtts_fallback() -> Non
 
     # gTTS fallback success when Live Audio raises before producing chunks
     class FakeGTTS:
+        """Mock gTTS speech synthesis client generating synthetic MP3 ID3 header."""
+
         def __init__(self, text: str, lang: str = "en", tld: str = "co.in") -> None:
             self.text = text
             self.lang = lang
             self.tld = tld
 
         def write_to_fp(self, fp: object) -> None:
+            """Write mock MP3 bytes into destination buffer."""
             fp.write(b"ID3_FAKE_MP3_BYTES")  # type: ignore[attr-defined]
 
     with (
@@ -230,6 +237,7 @@ async def test_app_security_headers_validation_500_and_path_traversal(tmp_path: 
 
     @test_app.get("/test-unhandled-500")
     def trigger_unhandled() -> None:
+        """Trigger an unhandled runtime error to verify catch-all 500 defense."""
         raise RuntimeError("boom secret detail")
 
     transport = ASGITransport(app=test_app, raise_app_exceptions=False)

@@ -1,3 +1,10 @@
+/**
+ * @fileoverview AtmoShieldAI Frontend Integration Test Suite - 100% Statement Coverage Hardening
+ *
+ * Exercises edge cases, branch variations, modal closures, error boundaries,
+ * audio playback timeouts, and async service fallbacks across all UI views.
+ */
+
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { I18nProvider } from '../../i18n';

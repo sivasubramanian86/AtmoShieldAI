@@ -1,3 +1,10 @@
+/**
+ * @fileoverview AtmoShieldAI Frontend Unit Test Suite - 10-Language i18n Localization
+ *
+ * Verifies language switching, key completeness, and locale dictionary rendering
+ * across English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, and Punjabi.
+ */
+
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import React from 'react';

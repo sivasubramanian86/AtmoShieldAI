@@ -1,3 +1,10 @@
+/**
+ * @fileoverview AtmoShieldAI Frontend Unit Test Suite - Core UI Components
+ *
+ * Verifies rendering, callbacks, user interactions, and visual states for
+ * Header, Sidebar, TabNav, FAQ, Emergency Guide, Settings, and QA Modal.
+ */
+
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { I18nProvider } from '../../i18n';

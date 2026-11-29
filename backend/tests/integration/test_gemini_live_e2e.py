@@ -52,11 +52,15 @@ async def test_gemini_live_audio_mock_stream_valid_wav() -> None:
     mock_pcm_chunk_2 = b"\x00\x02" * 1200
 
     class MockPart:
+        """Mock Gemini response part carrying binary inline data."""
+
         def __init__(self, data: bytes) -> None:
             self.inline_data = MagicMock()
             self.inline_data.data = data
 
     class MockResponse:
+        """Mock Gemini response envelope with turn completion and audio parts."""
+
         def __init__(self, pcm_bytes: bytes | None, turn_complete: bool = False) -> None:
             self.server_content = MagicMock()
             if pcm_bytes is not None:
@@ -67,6 +71,8 @@ async def test_gemini_live_audio_mock_stream_valid_wav() -> None:
             self.server_content.turn_complete = turn_complete
 
     class MockLiveSession:
+        """Mock asynchronous Live stream session yielding simulated PCM audio chunks."""
+
         async def __aenter__(self) -> "MockLiveSession":
             return self
 
@@ -74,9 +80,11 @@ async def test_gemini_live_audio_mock_stream_valid_wav() -> None:
             pass
 
         async def send(self, input: str, end_of_turn: bool = True) -> None:
+            """Simulate sending text prompt to live stream session."""
             pass
 
         async def receive(self) -> AsyncGenerator[MockResponse, None]:
+            """Yield simulated mock PCM chunks."""
             yield MockResponse(mock_pcm_chunk_1, turn_complete=False)
             yield MockResponse(mock_pcm_chunk_2, turn_complete=True)
 
@@ -109,6 +117,8 @@ async def test_gemini_live_audio_mock_stream_aoede_persona() -> None:
     service = GeminiService()
 
     class EmptySession:
+        """Mock Gemini live session completing without generating audio parts."""
+
         async def __aenter__(self) -> "EmptySession":
             return self
 
@@ -116,9 +126,11 @@ async def test_gemini_live_audio_mock_stream_aoede_persona() -> None:
             pass
 
         async def send(self, input: str, end_of_turn: bool = True) -> None:
+            """Simulate sending input text."""
             pass
 
         async def receive(self) -> AsyncGenerator[MagicMock, None]:
+            """Yield turn completion response without audio."""
             resp = MagicMock()
             resp.server_content.turn_complete = True
             resp.server_content.model_turn = None
@@ -154,6 +166,8 @@ async def test_gemini_live_audio_empty_and_timeout_resilience() -> None:
 
     # Case B: Stream empty (no chunks)
     class NoDataSession:
+        """Mock Gemini live session yielding no audio responses before closing."""
+
         async def __aenter__(self) -> "NoDataSession":
             return self
 
@@ -161,9 +175,11 @@ async def test_gemini_live_audio_empty_and_timeout_resilience() -> None:
             pass
 
         async def send(self, input: str, end_of_turn: bool = True) -> None:
+            """Simulate sending prompt."""
             pass
 
         async def receive(self) -> AsyncGenerator[MagicMock, None]:
+            """Yield empty server content."""
             resp = MagicMock()
             resp.server_content = None
             yield resp

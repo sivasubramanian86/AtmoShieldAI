@@ -1,5 +1,15 @@
+/**
+ * @fileoverview AtmoShieldAI Playwright End-to-End Test Suite (Headless Chromium)
+ *
+ * Verifies live browser runtime integrity: WCAG 2.1 AA accessibility,
+ * real-time telemetry streaming, multi-step user workflows, and modal interactions.
+ */
+
 import { test, expect, Page } from '@playwright/test';
 
+/**
+ * Initialize clean local storage state to bypass automated onboarding modals.
+ */
 async function initCleanPage(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('atmoshield_welcome_seen', 'true');
