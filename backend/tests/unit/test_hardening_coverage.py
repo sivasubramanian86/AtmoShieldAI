@@ -429,12 +429,19 @@ async def test_remaining_backend_branches_for_100_coverage(tmp_path: Path) -> No
         json={"status": "error", "data": "Unknown station"},
         request=httpx.Request("GET", "https://api.waqi.info"),
     )
+    waqi_503 = httpx.Response(
+        status_code=503,
+        request=httpx.Request("GET", "https://api.waqi.info"),
+    )
     with (
         patch("httpx.AsyncClient.post", new_callable=AsyncMock, return_value=google_500),
         patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=waqi_err),
     ):
         cond = await t_service.fetch_current_conditions("New Delhi")
     assert cond.pm25 > 0.0
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=waqi_503):
+        cond_503 = await t_service.fetch_current_conditions("New Delhi")
+    assert cond_503.pm25 > 0.0
     t_service._settings.google_air_quality_api_key = ""
 
     # Expired cache entry triggers recomputation
