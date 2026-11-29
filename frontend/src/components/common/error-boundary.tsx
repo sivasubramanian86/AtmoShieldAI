@@ -64,7 +64,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100 p-6"
         >
           <div className="max-w-md w-full rounded-2xl border border-rose-500/40 bg-slate-900 p-6 shadow-xl space-y-4 text-center">
-            <AlertTriangle className="h-10 w-10 text-rose-400 mx-auto" />
+            <AlertTriangle aria-hidden="true" className="h-10 w-10 text-rose-400 mx-auto" />
             <h1 className="text-lg font-bold">AtmoShieldAI Encountered an Error</h1>
             <p className="text-xs text-slate-400 font-mono">{this.state.message}</p>
             <button

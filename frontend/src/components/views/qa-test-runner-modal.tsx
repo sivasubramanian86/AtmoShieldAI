@@ -248,7 +248,7 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
             aria-label="Close QA Test Modal"
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
           >
-            <X className="h-5 w-5" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
@@ -268,7 +268,7 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
             disabled={isRunning}
             className="flex items-center gap-2 bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition"
           >
-            <Play className={`h-3.5 w-3.5 ${isRunning ? 'animate-spin' : ''}`} />
+            <Play aria-hidden="true" className={`h-3.5 w-3.5 ${isRunning ? 'animate-spin' : ''}`} />
             <span>{isRunning ? (t.qaModal?.running || 'Auditing Live...') : (t.qaModal?.runAllGates || 'Execute All 6 Verification Gates')}</span>
           </button>
         </div>
@@ -293,11 +293,11 @@ export const QATestRunnerModal: React.FC<QATestRunnerModalProps> = ({ isOpen, on
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {isPassed ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                      <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-emerald-500 shrink-0" />
                     ) : isRunningThis ? (
                       <ShieldCheck className="h-4 w-4 text-cyan-500 animate-spin shrink-0" />
                     ) : (
-                      <AlertTriangle className="h-4 w-4 text-slate-400 shrink-0" />
+                      <AlertTriangle aria-hidden="true" className="h-4 w-4 text-slate-400 shrink-0" />
                     )}
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
                       {test.name}

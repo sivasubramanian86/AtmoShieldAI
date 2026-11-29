@@ -185,7 +185,7 @@ export const FAQView: React.FC = () => {
               >
                 <div className="flex items-start gap-3">
                   <span className="p-1.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/80 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5">
-                    <HelpCircle className="h-4 w-4" />
+                    <HelpCircle aria-hidden="true" className="h-4 w-4" />
                   </span>
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">

@@ -172,7 +172,7 @@ export const HolisticBioDefenseGuide: React.FC<HolisticBioDefenseGuideProps> = (
                   : 'bg-slate-100 dark:bg-smog-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
               }`}
             >
-              <Shield className="h-3.5 w-3.5" />
+              <Shield aria-hidden="true" className="h-3.5 w-3.5" />
               <span>2. Skin Barrier Moisturizers</span>
             </button>
 
@@ -279,7 +279,7 @@ export const HolisticBioDefenseGuide: React.FC<HolisticBioDefenseGuideProps> = (
                   Before leaving the house, apply a ceramide- or squalane-based cream. This creates an inert physical lipid film, preventing acidic PM2.5 and nitrogen dioxide from lodging in skin pores.
                 </p>
                 <div className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 flex items-center gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Blocks Trans-Epidermal Particulate Loss</span>
                 </div>
               </div>
@@ -293,7 +293,7 @@ export const HolisticBioDefenseGuide: React.FC<HolisticBioDefenseGuideProps> = (
                   Upon returning from outdoors, wash face, hands, and exposed skin with a gentle soap-free cleanser. Do not scrub harshly; dissolve soot particles with lipid-cleansing milk.
                 </p>
                 <div className="text-[11px] font-semibold text-teal-700 dark:text-teal-300 flex items-center gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Removes Polycyclic Aromatic Hydrocarbons</span>
                 </div>
               </div>
@@ -307,7 +307,7 @@ export const HolisticBioDefenseGuide: React.FC<HolisticBioDefenseGuideProps> = (
                   Avoid harsh chemical peels or retinoids on high-smog days (AQI &gt; 300). Smog weakens the skin mantle, and harsh exfoliants heighten eczema flare-ups and redness.
                 </p>
                 <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Preserves Stratum Corneum Shield</span>
                 </div>
               </div>

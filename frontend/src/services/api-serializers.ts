@@ -1,6 +1,62 @@
-import { FamilyProfile } from '../types';
+import { DailyActivity, FamilyProfile, RoutineOptimizationPlan } from '../types';
 
-export function serializeFamilyToBackend(family: FamilyProfile): any {
+export interface SerializedMember {
+  id: string;
+  name: string;
+  cohort: string;
+  age: number;
+  conditions: string[];
+  default_mask: string;
+}
+
+export interface SerializedFamily {
+  id: string;
+  family_name: string;
+  city: string;
+  neighborhood: string;
+  housing_type: string;
+  members: SerializedMember[];
+  has_purifier: boolean;
+  purifier_cadr: number | null;
+}
+
+export interface SerializedActivity {
+  id: string;
+  member_id: string;
+  activity_name: string;
+  activity_type: string;
+  scheduled_hour: number;
+  duration_minutes: number;
+  is_outdoor: boolean;
+  mask_used: string;
+}
+
+export interface SerializedPlanActivity {
+  id: string;
+  member_id: string;
+  activity_name: string;
+  activity_type: string;
+  original_hour: number;
+  recommended_hour: number;
+  duration_minutes: number;
+  recommended_mask: string;
+  baseline_pm25: number;
+  mitigated_pm25: number;
+  dosage_saved_ug: number;
+  rationale: string;
+}
+
+export interface SerializedPlan {
+  family_id: string;
+  plan_date: string;
+  total_dosage_avoided_ug: number;
+  equivalent_cigarettes_avoided: number;
+  activities: SerializedPlanActivity[];
+}
+
+type RawDict = Record<string, unknown>;
+
+export function serializeFamilyToBackend(family: FamilyProfile): SerializedFamily {
   return {
     id: family.family_id || 'fam-delhi-001',
     family_name: family.household_name || 'Sharma Household',
@@ -34,15 +90,16 @@ export function serializeFamilyToBackend(family: FamilyProfile): any {
   };
 }
 
-export function serializeActivitiesToBackend(activities: any[]): any[] {
-  return (activities || []).map((a, idx) => {
+export function serializeActivitiesToBackend(activities: unknown[]): SerializedActivity[] {
+  return (activities || []).map((aItem, idx) => {
+    const a = (aItem && typeof aItem === 'object' ? aItem : {}) as RawDict & Partial<DailyActivity>;
     let maskUsed = 'none';
     if (a.current_barrier === 'n95_respirator' || a.mask_used === 'n95_ffp2') maskUsed = 'n95_ffp2';
     else if (a.current_barrier === 'surgical_mask' || a.mask_used === 'surgical') maskUsed = 'surgical';
     else if (a.current_barrier === 'cloth_mask' || a.mask_used === 'cloth') maskUsed = 'cloth';
 
     let activityType = 'outdoor_exercise';
-    const nameLower = (a.activity_name || '').toLowerCase();
+    const nameLower = String(a.activity_name || '').toLowerCase();
     if (nameLower.includes('commute') || nameLower.includes('office') || nameLower.includes('travel'))
       activityType = 'commute';
     else if (nameLower.includes('school')) activityType = 'school_run';
@@ -52,54 +109,58 @@ export function serializeActivitiesToBackend(activities: any[]): any[] {
     else if (nameLower.includes('window') || nameLower.includes('ventilation'))
       activityType = 'ventilation_window';
 
-    const startHr = a.start_hour ?? a.scheduled_hour ?? 8;
-    const durMins = a.duration_minutes ?? (a.duration_hours || 1) * 60;
+    const startHr = Number(a.start_hour ?? a.scheduled_hour ?? 8);
+    const durMins = Number(a.duration_minutes ?? (a.duration_hours || 1) * 60);
 
     return {
-      id: a.activity_id || a.id || `act-${idx + 1}`,
-      member_id: a.member_id || 'mem-001',
-      activity_name: a.activity_name || 'Daily Task',
-      activity_type: a.activity_type || activityType,
+      id: String(a.activity_id || a.id || `act-${idx + 1}`),
+      member_id: String(a.member_id || 'mem-001'),
+      activity_name: String(a.activity_name || 'Daily Task'),
+      activity_type: String(a.activity_type || activityType),
       scheduled_hour: startHr,
       duration_minutes: durMins,
-      is_outdoor: a.is_outdoor !== undefined ? a.is_outdoor : true,
+      is_outdoor: a.is_outdoor !== undefined ? Boolean(a.is_outdoor) : true,
       mask_used: maskUsed,
     };
   });
 }
 
-export function serializePlanToBackend(plan: any): any {
-  if (plan.activities && plan.plan_date && !plan.optimizations) return plan;
-  const opts = plan.optimizations || plan.activities || [];
+export function serializePlanToBackend(plan: RoutineOptimizationPlan | RawDict): SerializedPlan {
+  const p = plan as RawDict & Partial<RoutineOptimizationPlan>;
+  if (p.activities && p.plan_date && !p.optimizations) {
+    return p as unknown as SerializedPlan;
+  }
+  const opts = (p.optimizations || p.activities || []) as RawDict[];
   return {
-    family_id: plan.family_id || 'fam-delhi-001',
-    plan_date: plan.generated_at ? plan.generated_at.split('T')[0] : new Date().toISOString().split('T')[0],
-    total_dosage_avoided_ug: plan.total_pm25_avoided_ug ?? plan.total_dosage_avoided_ug ?? 0,
-    equivalent_cigarettes_avoided: plan.total_cigarettes_avoided ?? plan.equivalent_cigarettes_avoided ?? 0,
-    activities: opts.map((opt: any, idx: number) => {
+    family_id: String(p.family_id || 'fam-delhi-001'),
+    plan_date: p.generated_at ? String(p.generated_at).split('T')[0] : new Date().toISOString().split('T')[0],
+    total_dosage_avoided_ug: Number(p.total_pm25_avoided_ug ?? p.total_dosage_avoided_ug ?? 0),
+    equivalent_cigarettes_avoided: Number(p.total_cigarettes_avoided ?? p.equivalent_cigarettes_avoided ?? 0),
+    activities: opts.map((optItem: RawDict, idx: number): SerializedPlanActivity => {
+      const opt = optItem;
       let mask = 'n95_ffp2';
       if (opt.recommended_barrier === 'surgical_mask' || opt.recommended_mask === 'surgical') mask = 'surgical';
       else if (opt.recommended_barrier === 'cloth_mask' || opt.recommended_mask === 'cloth') mask = 'cloth';
       else if (opt.recommended_barrier === 'none' || opt.recommended_mask === 'none') mask = 'none';
 
+      const origExposure = typeof opt.original_exposure_pm25_ug === 'number' ? opt.original_exposure_pm25_ug : null;
+      const optExposure = typeof opt.optimized_exposure_pm25_ug === 'number' ? opt.optimized_exposure_pm25_ug : null;
+
       return {
-        id: opt.activity_id || opt.id || `act-${idx + 1}`,
-        member_id: opt.member_id || 'mem-001',
-        activity_name: opt.activity_name || 'Activity',
-        activity_type: opt.activity_type || 'outdoor_exercise',
-        original_hour: opt.original_start_hour ?? opt.original_hour ?? 8,
-        recommended_hour: opt.optimized_start_hour ?? opt.recommended_hour ?? 14,
-        duration_minutes: opt.duration_minutes ?? 60,
+        id: String(opt.activity_id || opt.id || `act-${idx + 1}`),
+        member_id: String(opt.member_id || 'mem-001'),
+        activity_name: String(opt.activity_name || 'Activity'),
+        activity_type: String(opt.activity_type || 'outdoor_exercise'),
+        original_hour: Number(opt.original_start_hour ?? opt.original_hour ?? 8),
+        recommended_hour: Number(opt.optimized_start_hour ?? opt.recommended_hour ?? 14),
+        duration_minutes: Number(opt.duration_minutes ?? 60),
         recommended_mask: mask,
-        baseline_pm25: opt.original_exposure_pm25_ug
-          ? opt.original_exposure_pm25_ug / 0.625
-          : opt.baseline_pm25 ?? 250,
-        mitigated_pm25: opt.optimized_exposure_pm25_ug
-          ? opt.optimized_exposure_pm25_ug / 0.05
-          : opt.mitigated_pm25 ?? 60,
-        dosage_saved_ug: opt.pm25_avoided_ug ?? opt.dosage_saved_ug ?? 0,
-        rationale:
-          opt.clearance_explanation ?? opt.rationale ?? 'Shifted into solar convective clearance valley.',
+        baseline_pm25: origExposure ? origExposure / 0.625 : Number(opt.baseline_pm25 ?? 250),
+        mitigated_pm25: optExposure ? optExposure / 0.05 : Number(opt.mitigated_pm25 ?? 60),
+        dosage_saved_ug: Number(opt.pm25_avoided_ug ?? opt.dosage_saved_ug ?? 0),
+        rationale: String(
+          opt.clearance_explanation ?? opt.rationale ?? 'Shifted into solar convective clearance valley.'
+        ),
       };
     }),
   };

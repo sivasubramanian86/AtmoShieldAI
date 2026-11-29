@@ -10,6 +10,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { ErrorBoundary } from './components/common/error-boundary';
 import { Sidebar } from './components/common/sidebar';
 import { Header } from './components/common/header';
 import { TodayFamilyShieldView } from './components/views/today-family-shield-view';
@@ -233,69 +234,72 @@ export const App: React.FC = () => {
 
         {/* View Routing */}
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
-          {errorBanner && (
-            <div
-              role="alert"
-              className="mb-4 flex items-center justify-between rounded-xl border border-rose-400/50 bg-rose-950/70 px-4 py-2.5 text-xs text-rose-200"
-            >
-              <span>{errorBanner}</span>
-              <button
-                onClick={() => setErrorBanner(null)}
-                className="font-bold underline ml-4"
+          <ErrorBoundary>
+            {errorBanner && (
+              <div
+                role="alert"
+                className="mb-4 flex items-center justify-between rounded-xl border border-rose-400/50 bg-rose-950/70 px-4 py-2.5 text-xs text-rose-200"
               >
-                Dismiss
-              </button>
-            </div>
-          )}
-          {activeTab === 'today-shield' && (
-            <TodayFamilyShieldView
-              forecast={forecast}
-              family={family}
-              plan={plan}
-              onNavigateTab={setActiveTab}
-              city={city}
-              onOpenHologram={() => setIsHologramOpen(true)}
-            />
-          )}
+                <span>{errorBanner}</span>
+                <button
+                  onClick={() => setErrorBanner(null)}
+                  className="font-bold underline ml-4"
+                  aria-label="Dismiss error banner"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+            {activeTab === 'today-shield' && (
+              <TodayFamilyShieldView
+                forecast={forecast}
+                family={family}
+                plan={plan}
+                onNavigateTab={setActiveTab}
+                city={city}
+                onOpenHologram={() => setIsHologramOpen(true)}
+              />
+            )}
 
-          {(activeTab === 'when-to-go-out' || activeTab === 'chronometer') && (
-            <ChronometerView forecast={forecast} />
-          )}
+            {(activeTab === 'when-to-go-out' || activeTab === 'chronometer') && (
+              <ChronometerView forecast={forecast} />
+            )}
 
-          {activeTab === 'family-radar' && (
-            <FamilyRadarView family={family} onUpdateFamily={setFamily} />
-          )}
+            {activeTab === 'family-radar' && (
+              <FamilyRadarView family={family} onUpdateFamily={setFamily} />
+            )}
 
-          {activeTab === 'routine-shifter' && (
-            <RoutineShifterView
-              plan={plan}
-              onOptimize={handleOptimizeRoutines}
-              loading={loading}
-            />
-          )}
+            {activeTab === 'routine-shifter' && (
+              <RoutineShifterView
+                plan={plan}
+                onOptimize={handleOptimizeRoutines}
+                loading={loading}
+              />
+            )}
 
-          {activeTab === 'iaq-studio' && (
-            <IAQStudioView
-              recommendation={iaqRecommendation}
-              onRunAudit={handleRunIAQAudit}
-              loading={loading}
-            />
-          )}
+            {activeTab === 'iaq-studio' && (
+              <IAQStudioView
+                recommendation={iaqRecommendation}
+                onRunAudit={handleRunIAQAudit}
+                loading={loading}
+              />
+            )}
 
-          {activeTab === 'impact-ledger' && <ImpactLedgerView receipt={receipt} />}
+            {activeTab === 'impact-ledger' && <ImpactLedgerView receipt={receipt} />}
 
-          {activeTab === 'faq' && <FAQView />}
+            {activeTab === 'faq' && <FAQView />}
 
-          {activeTab === 'emergency' && <EmergencyGuideView />}
+            {activeTab === 'emergency' && <EmergencyGuideView />}
 
-          {activeTab === 'settings' && (
-            <SettingsView
-              family={family}
-              onUpdateFamily={setFamily}
-              city={city}
-              onCityChange={handleCityChange}
-            />
-          )}
+            {activeTab === 'settings' && (
+              <SettingsView
+                family={family}
+                onUpdateFamily={setFamily}
+                city={city}
+                onCityChange={handleCityChange}
+              />
+            )}
+          </ErrorBoundary>
         </main>
 
         {/* Footer */}

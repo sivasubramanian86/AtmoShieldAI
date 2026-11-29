@@ -122,7 +122,7 @@ export const FamilyRadarView: React.FC<FamilyRadarViewProps> = ({ family, onUpda
         <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl p-5 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-semibold uppercase tracking-wider">{t.familyRadar.householdRoster}</span>
-            <Users className="h-4 w-4 text-cyan-500" />
+            <Users aria-hidden="true" className="h-4 w-4 text-cyan-500" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-2">
             {family.members.length} Members
@@ -385,7 +385,7 @@ export const FamilyRadarView: React.FC<FamilyRadarViewProps> = ({ family, onUpda
                 onClick={handleAddMember}
                 className="flex items-center gap-1.5 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-lg shadow-sm transition"
               >
-                <CheckCircle2 className="h-4 w-4" />
+                <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
                 <span>Save Member</span>
               </button>
             </div>

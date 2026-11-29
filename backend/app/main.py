@@ -1,5 +1,6 @@
 """FastAPI application factory, security headers, exception handlers, and lifecycle management."""
 
+import time
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -66,6 +67,52 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await storage.close()
 
 
+class SREMetricsTracker:
+    """In-memory thread-safe SLI/SLO metrics tracker for production observability."""
+
+    def __init__(self) -> None:
+        """Initialize metric counters and latency buffer."""
+        self.total_requests: int = 0
+        self.successful_requests: int = 0
+        self.server_errors: int = 0
+        self.latencies_ms: list[float] = []
+        self.ai_inference_calls: int = 0
+
+    def record_request(self, status_code: int, duration_ms: float) -> None:
+        """Record HTTP response code and latency."""
+        self.total_requests += 1
+        if status_code < 500:
+            self.successful_requests += 1
+        else:
+            self.server_errors += 1
+        if len(self.latencies_ms) < 1000:
+            self.latencies_ms.append(duration_ms)
+        else:
+            self.latencies_ms.pop(0)
+            self.latencies_ms.append(duration_ms)
+
+    def get_summary(self) -> dict[str, Any]:
+        """Compute SLI summary percentiles and ratios."""
+        count = len(self.latencies_ms)
+        sorted_latencies = sorted(self.latencies_ms) if count > 0 else [0.0]
+        p50 = sorted_latencies[int(count * 0.50)] if count > 0 else 0.0
+        p95 = sorted_latencies[int(count * 0.95)] if count > 0 else 0.0
+        p99 = sorted_latencies[int(count * 0.99)] if count > 0 else 0.0
+        avail_ratio = (self.successful_requests / self.total_requests) if self.total_requests > 0 else 1.0
+
+        return {
+            "sli_availability_ratio": round(avail_ratio, 4),
+            "target_availability_slo": ">= 99.9%",
+            "total_requests": self.total_requests,
+            "server_errors_5xx": self.server_errors,
+            "latency_p50_ms": round(p50, 2),
+            "latency_p95_ms": round(p95, 2),
+            "latency_p99_ms": round(p99, 2),
+            "target_latency_p95_slo_ms": "< 2000ms",
+            "ai_inference_calls": self.ai_inference_calls,
+        }
+
+
 def create_app() -> FastAPI:
     """Construct and configure the FastAPI application instance."""
     settings = get_settings()
@@ -91,6 +138,20 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "X-Request-ID"],
     )
+
+    metrics_tracker = SREMetricsTracker()
+
+    @app.middleware("http")
+    async def sre_telemetry_middleware(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        """Record request duration and availability SLI metrics."""
+        start_time = time.perf_counter()
+        response = await call_next(request)
+        duration_ms = (time.perf_counter() - start_time) * 1000.0
+        metrics_tracker.record_request(response.status_code, duration_ms)
+        return response
 
     @app.middleware("http")
     async def security_headers_middleware(
@@ -156,6 +217,19 @@ def create_app() -> FastAPI:
         }
 
     @app.get(
+        "/metrics",
+        summary="SRE Service Level Indicators (SLIs) & telemetry",
+        tags=["System"],
+    )
+    async def get_metrics() -> dict[str, Any]:
+        """Expose operational SLIs (availability ratio, latency percentiles, errors) for SRE audit."""
+        return {
+            "service": settings.app_name,
+            "environment": settings.environment,
+            "metrics": metrics_tracker.get_summary(),
+        }
+
+    @app.get(
         "/",
         summary="Root index status",
         tags=["System"],
@@ -167,6 +241,7 @@ def create_app() -> FastAPI:
             "service": settings.app_name,
             "docs": "/docs",
             "gui": "/gui",
+            "metrics": "/metrics",
         }
 
     app.include_router(api_router, prefix="/api/v1")

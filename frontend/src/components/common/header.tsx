@@ -217,7 +217,7 @@ export const Header: React.FC<HeaderProps> = ({
               currentAqi
             )}`}
           >
-            <Activity className="h-3.5 w-3.5 animate-pulse shrink-0" />
+            <Activity aria-hidden="true" className="h-3.5 w-3.5 animate-pulse shrink-0" />
             <span className="font-bold">AQI {currentAqi}</span>
             <span className="hidden sm:inline opacity-80">({getAqiCategory(currentAqi)})</span>
             <span className="border-l border-current/30 pl-2 font-mono text-[11px] hidden md:inline">
@@ -233,9 +233,9 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             {health.online ? (
-              <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+              <CheckCircle2 aria-hidden="true" className="h-3 w-3 text-emerald-500" />
             ) : (
-              <AlertTriangle className="h-3 w-3 text-amber-500" />
+              <AlertTriangle aria-hidden="true" className="h-3 w-3 text-amber-500" />
             )}
             <span>{health.online ? t.nav.physicistLive : t.nav.simulationMode}</span>
           </div>

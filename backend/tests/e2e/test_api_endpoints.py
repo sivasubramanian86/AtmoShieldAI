@@ -44,6 +44,35 @@ async def test_root_index(async_client: AsyncClient) -> None:
     assert data["status"] == "active"
     assert data["docs"] == "/docs"
     assert data["gui"] == "/gui"
+    assert data["metrics"] == "/metrics"
+
+
+@pytest.mark.asyncio
+async def test_sre_metrics_endpoint_and_tracker(async_client: AsyncClient) -> None:
+    """Verify SRE SLI metrics endpoint returns availability ratio and latency percentiles."""
+    from backend.app.main import SREMetricsTracker
+
+    response = await async_client.get("/metrics")
+    assert response.status_code == 200
+    data = response.json()
+    assert "metrics" in data
+    assert data["metrics"]["sli_availability_ratio"] >= 0.0
+    assert "latency_p50_ms" in data["metrics"]
+    assert data["metrics"]["total_requests"] >= 1
+
+    # Unit test SREMetricsTracker buffer eviction and edge cases
+    tracker = SREMetricsTracker()
+    summary_empty = tracker.get_summary()
+    assert summary_empty["sli_availability_ratio"] == 1.0
+
+    tracker.record_request(200, 15.0)
+    tracker.record_request(500, 350.0)
+    for i in range(1005):
+        tracker.record_request(200, float(i))
+    summary_filled = tracker.get_summary()
+    assert summary_filled["server_errors_5xx"] == 1
+    assert summary_filled["total_requests"] == 1007
+    assert summary_filled["latency_p95_ms"] > 0
 
 
 @pytest.mark.asyncio

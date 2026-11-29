@@ -82,7 +82,7 @@ export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) =>
     if (hour >= 10 && hour <= 11) return <Sun className="h-5 w-5 text-amber-400/70" />;
     if (hour >= 17 && hour <= 20) return <Wind className="h-5 w-5 text-orange-400" />;
     if (hour >= 21 || hour <= 4) return <ShieldAlert className="h-5 w-5 text-purple-400" />;
-    return <AlertTriangle className="h-5 w-5 text-rose-500" />;
+    return <AlertTriangle aria-hidden="true" className="h-5 w-5 text-rose-500" />;
   };
 
   const getHourSafetyBadge = (hour: number) => {
@@ -140,7 +140,7 @@ export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) =>
                 12:00 PM – 4:00 PM
               </div>
               <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
                 {t.todayShield.goldenEfficiency}
               </div>
             </div>
@@ -153,7 +153,7 @@ export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) =>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-cyan-500" />
+              <Clock aria-hidden="true" className="h-4 w-4 text-cyan-500" />
               <span>{t.whenToGoOut.scrubClockLabel}</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -273,11 +273,11 @@ export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) =>
             <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold flex items-center gap-1.5">
               {isSafeWindow ? (
                 <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> 81% less damage than morning
+                  <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" /> 81% less damage than morning
                 </span>
               ) : (
                 <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                  <AlertTriangle className="h-3.5 w-3.5" /> High alveolar soot penetration
+                  <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" /> High alveolar soot penetration
                 </span>
               )}
             </div>
@@ -335,7 +335,7 @@ export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) =>
         <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Activity className="h-4 w-4 text-amber-500" />
+              <Activity aria-hidden="true" className="h-4 w-4 text-amber-500" />
               {t.whenToGoOut.joggersTitle}
             </span>
             <span

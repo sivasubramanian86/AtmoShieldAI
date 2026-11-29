@@ -214,7 +214,7 @@ export const TodayAudioBriefingBar: React.FC<TodayAudioBriefingBarProps> = ({
         >
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-white/20 rounded-xl backdrop-blur shrink-0 animate-pulse">
-              <Volume2 className="h-6 w-6 text-white" />
+              <Volume2 aria-hidden="true" className="h-6 w-6 text-white" />
             </div>
             <div>
               <div className="font-extrabold text-sm sm:text-base flex items-center gap-2">
@@ -235,7 +235,7 @@ export const TodayAudioBriefingBar: React.FC<TodayAudioBriefingBarProps> = ({
             }}
             className="bg-white text-emerald-950 font-black px-4 py-2 rounded-xl text-xs shadow-md hover:scale-105 active:scale-95 transition shrink-0 flex items-center gap-1.5"
           >
-            <Volume2 className="h-4 w-4 text-emerald-600" />
+            <Volume2 aria-hidden="true" className="h-4 w-4 text-emerald-600" />
             <span>Listen Now</span>
           </button>
         </div>
@@ -255,11 +255,11 @@ export const TodayAudioBriefingBar: React.FC<TodayAudioBriefingBarProps> = ({
             aria-label="Toggle Prana Audio Briefing"
           >
             {audioLoading ? (
-              <RefreshCw className="h-5 w-5 animate-spin" />
+              <RefreshCw aria-hidden="true" className="h-5 w-5 animate-spin" />
             ) : isPlayingAudio ? (
-              <VolumeX className="h-5 w-5" />
+              <VolumeX aria-hidden="true" className="h-5 w-5" />
             ) : (
-              <Volume2 className="h-5 w-5" />
+              <Volume2 aria-hidden="true" className="h-5 w-5" />
             )}
           </button>
 

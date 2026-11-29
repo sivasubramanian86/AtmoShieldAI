@@ -107,7 +107,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2.5 py-1 rounded-full flex items-center gap-1.5">
-                <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
+                <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 text-rose-400" />
                 {isMorningTrap ? t.todayShield.morningSmogTrapActive : t.todayShield.sunshineWindowOpen}
               </span>
               <span className="text-xs font-medium text-slate-300 bg-white/10 px-2.5 py-1 rounded-full backdrop-blur">
@@ -174,7 +174,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
 
             <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
               <span className="flex items-center gap-1 text-[11px]">
-                <Clock className="h-3.5 w-3.5 text-cyan-400" />
+                <Clock aria-hidden="true" className="h-3.5 w-3.5 text-cyan-400" />
                 {t.todayShield.cardSafeRecessSub}
               </span>
               <button
@@ -238,7 +238,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Home Safe Haven</span>
             <span className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
-              <Home className="h-4 w-4" />
+              <Home aria-hidden="true" className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-2">
@@ -316,7 +316,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
               Breathes 2.4x more air per kg than adults. <strong>Keep indoors until 12:15 PM.</strong> Outdoor playground recess rescheduled to 1:30 PM.
             </p>
             <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Nursery HEPA filter running</span>
             </div>
           </div>
@@ -339,7 +339,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
               Cold morning smog causes reflex vessel constriction. <strong>Morning 6:30 AM walk shifted to 1:15 PM sunny balcony stroll.</strong>
             </p>
             <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Cold smog exposure avoided 100%</span>
             </div>
           </div>
@@ -362,7 +362,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
               Airways reactive to fine particulates. Peak morning bronchial dip passed safely indoors. <strong>Keep inhaler ready for evening errand.</strong>
             </p>
             <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Market run shifted to 3:30 PM</span>
             </div>
           </div>
@@ -385,7 +385,7 @@ export const TodayFamilyShieldView: React.FC<TodayFamilyShieldViewProps> = ({
               High ventilation during road travel. <strong>Wear dual-strap N95 with tight metal nose-pin.</strong> Commute shifted to 10:15 AM off-peak.
             </p>
             <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
               <span>N95 barrier cuts 95% soot</span>
             </div>
           </div>

@@ -200,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-500 p-0.5 shadow-md shadow-cyan-500/20 shrink-0">
               <div className="h-full w-full bg-slate-900 rounded-[10px] flex items-center justify-center">
-                <Shield className="h-5 w-5 text-cyan-400" />
+                <Shield aria-hidden="true" className="h-5 w-5 text-cyan-400" />
               </div>
             </div>
             <div>
@@ -223,7 +223,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-label="Close Navigation"
             className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
-            <X className="h-5 w-5" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 

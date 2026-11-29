@@ -215,7 +215,7 @@ export const RoutineShifterView: React.FC<RoutineShifterViewProps> = ({
 
               {/* Rationale Callout */}
               <div className="mt-3 pt-3 border-t border-slate-100 dark:border-smog-800 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{opt.clearance_explanation}</span>
               </div>
             </div>

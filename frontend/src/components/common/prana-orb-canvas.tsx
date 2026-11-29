@@ -124,7 +124,7 @@ export const PranaOrbCanvas: React.FC<PranaOrbCanvasProps> = ({
         className="cursor-grab active:cursor-grabbing max-w-full drop-shadow-[0_0_20px_rgba(16,185,129,0.3)]"
       />
       <div className="absolute bottom-2 flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-xs text-slate-200 backdrop-blur">
-        <Activity
+        <Activity aria-hidden="true"
           className={`h-3.5 w-3.5 ${
             visualState === 'hazard'
               ? 'text-rose-400 animate-pulse'

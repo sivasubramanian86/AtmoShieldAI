@@ -62,6 +62,35 @@ interface PranaHologramAssistantProps {
  * @param props - PranaHologramAssistantProps configuration.
  * @returns Rendered JSX element or null when closed.
  */
+interface SpeechRecognitionResultItem {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultList {
+  [index: number]: SpeechRecognitionResultItem[];
+}
+
+interface SpeechRecognitionCustomEvent {
+  results: SpeechRecognitionResultList;
+}
+
+interface SpeechRecognitionCustomInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionCustomEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start?: () => void;
+  stop?: () => void;
+}
+
+interface WindowWithSpeech {
+  SpeechRecognition?: new () => SpeechRecognitionCustomInstance;
+  webkitSpeechRecognition?: new () => SpeechRecognitionCustomInstance;
+  Audio?: typeof Audio;
+}
+
 export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   city,
   isOpen,
@@ -107,17 +136,19 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   }, [messages, loading]);
 
   useEffect(() => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const win = (typeof window !== 'undefined' ? window : {}) as WindowWithSpeech;
+    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
       recognition.lang = BCP47_MAP[language] || 'en-IN';
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        setInputText(transcript);
-        handleSend(transcript);
+      recognition.onresult = (event: SpeechRecognitionCustomEvent) => {
+        const transcript = event.results[0]?.[0]?.transcript || '';
+        if (transcript) {
+          setInputText(transcript);
+          handleSend(transcript);
+        }
         setIsListening(false);
       };
       recognition.onerror = () => setIsListening(false);
@@ -146,7 +177,8 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
         liveAudioRef.current.pause();
         liveAudioRef.current = null;
       }
-      const AudioConstructor = (window as any).Audio;
+      const win = (typeof window !== 'undefined' ? window : {}) as WindowWithSpeech;
+      const AudioConstructor = win.Audio;
       if (!AudioConstructor) return false;
       const isMp3 =
         format === 'audio/mp3' ||
@@ -355,9 +387,9 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
               title={speechEnabled ? 'Mute Speech' : 'Enable Speech'}
             >
               {speechEnabled ? (
-                <Volume2 className="h-4 w-4 text-emerald-400" />
+                <Volume2 aria-hidden="true" className="h-4 w-4 text-emerald-400" />
               ) : (
-                <VolumeX className="h-4 w-4 text-slate-500" />
+                <VolumeX aria-hidden="true" className="h-4 w-4 text-slate-500" />
               )}
             </button>
 
@@ -374,7 +406,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
               onClick={handleCloseAssistant}
               className="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-300 hover:text-rose-300 border border-slate-700 transition"
             >
-              <X className="h-4 w-4" />
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -479,7 +511,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
 
               {loading && (
                 <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700 text-xs text-emerald-300 animate-pulse">
-                  <RefreshCw className="h-4 w-4 animate-spin text-emerald-400" />
+                  <RefreshCw aria-hidden="true" className="h-4 w-4 animate-spin text-emerald-400" />
                   <span>Synthesizing live diurnal telemetry & elder safety guidance...</span>
                 </div>
               )}

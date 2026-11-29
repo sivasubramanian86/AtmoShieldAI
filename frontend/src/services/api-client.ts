@@ -49,7 +49,13 @@ export {
   serializePlanToBackend,
 } from './api-serializers';
 
-const BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL || '';
+interface ImportMetaWithEnv {
+  env?: {
+    VITE_API_BASE_URL?: string;
+  };
+}
+
+const BASE_URL = ((import.meta as unknown) as ImportMetaWithEnv).env?.VITE_API_BASE_URL || '';
 
 /**
  * Health telemetry contract for the FastAPI ASGI backend service.

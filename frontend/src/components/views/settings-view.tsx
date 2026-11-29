@@ -170,7 +170,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="pt-2">
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Home className="h-4 w-4 text-emerald-500" />
+              <Home aria-hidden="true" className="h-4 w-4 text-emerald-500" />
               <span>Residential Envelope Type</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -202,7 +202,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Users className="h-4 w-4 text-rose-500" />
+              <Users aria-hidden="true" className="h-4 w-4 text-rose-500" />
               Protected Family Members ({family.members?.length || 4} Members)
             </h3>
           </div>
