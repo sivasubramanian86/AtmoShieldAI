@@ -81,8 +81,8 @@ interface SpeechRecognitionCustomInstance {
   onresult: ((event: SpeechRecognitionCustomEvent) => void) | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
-  start?: () => void;
-  stop?: () => void;
+  start: () => void;
+  stop: () => void;
 }
 
 interface WindowWithSpeech {
@@ -220,12 +220,12 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   const toggleListening = () => {
     if (!recognitionRef.current) return;
     if (isListening) {
-      recognitionRef.current.stop();
+      recognitionRef.current.stop?.();
       setIsListening(false);
     } else {
       try {
         recognitionRef.current.lang = BCP47_MAP[language] || 'en-IN';
-        recognitionRef.current.start();
+        recognitionRef.current.start?.();
         setIsListening(true);
       } catch {
         setIsListening(false);
