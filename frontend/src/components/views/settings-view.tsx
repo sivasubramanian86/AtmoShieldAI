@@ -278,7 +278,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-600 hover:from-cyan-600 hover:to-emerald-700 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md transition active:scale-95"
           >
             {saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-            <span>{saved ? (t.settings?.savedSuccess || 'Household Profile Saved!') : (t.settings?.saveBtn || 'Save & Sync Settings')}</span>
+            <span>{saved ? t.settings.savedSuccess : t.settings.saveBtn}</span>
           </button>
         </div>
       </form>

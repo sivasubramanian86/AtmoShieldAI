@@ -277,3 +277,169 @@ async def test_app_security_headers_validation_500_and_path_traversal(tmp_path: 
         assert traversal_resp.status_code == 200
         assert "TOP_SECRET" not in traversal_resp.text
         assert "SPA" in traversal_resp.text
+
+
+@pytest.mark.asyncio
+async def test_remaining_backend_branches_for_100_coverage(tmp_path: Path) -> None:
+    """Cover /ready probe, chrono short rationale, ledger unknown member, router no-IAQ, logger reuse, audio empty part, storage close, and telemetry cache expiry."""
+    from datetime import UTC, datetime, timedelta
+
+    from backend.app.agents.impact_ledger_agent import DeterministicImpactLedgerAgent
+    from backend.app.agents.router import SupervisorRouterAgent
+    from backend.app.core.logging import get_logger
+    from backend.app.models.domain.family import MaskType
+    from backend.app.models.domain.routine import OptimizedActivity, RoutineOptimizationPlan
+    from backend.app.services.storage_service import StorageService
+
+    # 1. /ready probe (both degraded and ready)
+    test_app = create_app()
+    async with AsyncClient(transport=ASGITransport(app=test_app), base_url="http://test") as ac:
+        with patch("backend.app.main.get_settings") as mock_gs:
+            mock_settings = MagicMock()
+            mock_settings.app_name = "AtmoShieldAI"
+            mock_settings.environment = "test"
+            mock_settings.cors_origins = ["http://localhost:3000"]
+            mock_settings.use_vertex_ai = False
+            mock_settings.google_cloud_project = ""
+            mock_settings.gemini_api_key = ""
+            mock_gs.return_value = mock_settings
+            with patch.dict("os.environ", {"GOOGLE_CLOUD_PROJECT": "", "GEMINI_API_KEY": ""}, clear=False):
+                ready_resp = await ac.get("/ready")
+                assert ready_resp.status_code == 200
+                assert ready_resp.json()["status"] in ("ready", "degraded")
+
+    # 2. ChronoRoutineAgent short AI rationale (<= 10 chars) retains deterministic rationale
+    mock_gemini = MagicMock(spec=GeminiService)
+    mock_gemini.generate_response = AsyncMock(return_value="ok")
+    chrono = ChronoRoutineAgent(gemini_service=mock_gemini)
+    family = FamilyProfile(
+        id="fam_b",
+        family_name="Test",
+        city="New Delhi",
+        members=[FamilyMember(id="m1", name="Ramesh", cohort=CohortType.SENIOR, age=70)],
+    )
+    activities = [
+        DailyActivity(
+            id="a1",
+            member_id="m1",
+            activity_name="Morning Walk",
+            activity_type=ActivityType.OUTDOOR_EXERCISE,
+            scheduled_hour=6,
+            duration_minutes=30,
+            is_outdoor=True,
+        )
+    ]
+    forecast = TelemetryService().generate_diurnal_forecast("New Delhi", "2026-11-27")
+    plan = await chrono.optimize_routine_with_adk_agent(family, activities, forecast)
+    assert "Shifted from hour 6:00" in plan.activities[0].rationale
+
+    # 3. ImpactLedgerAgent ignores activity whose member_id is not in family
+    ledger = DeterministicImpactLedgerAgent()
+    orphan_plan = RoutineOptimizationPlan(
+        family_id="fam_b",
+        plan_date="2026-11-27",
+        activities=[
+            OptimizedActivity(
+                id="a_orphan",
+                member_id="unknown_member",
+                activity_name="Walk",
+                activity_type=ActivityType.OUTDOOR_EXERCISE,
+                original_hour=6,
+                recommended_hour=13,
+                duration_minutes=30,
+                baseline_pm25=300.0,
+                mitigated_pm25=120.0,
+                dosage_saved_ug=40.0,
+                recommended_mask=MaskType.NONE,
+                rationale="Shift",
+            )
+        ],
+        total_dosage_avoided_ug=40.0,
+        equivalent_cigarettes_avoided=1.8,
+    )
+    receipt = ledger.generate_receipt(family, orphan_plan)
+    assert receipt.total_pm25_avoided_ug == 40.0
+
+    # 4. SupervisorRouterAgent without room_audit
+    router = SupervisorRouterAgent(gemini_service=mock_gemini)
+    _, _, iaq_none, _ = await router.execute_full_household_workflow(family, activities, room_audit=None)
+    assert iaq_none is None
+
+    # 5. get_logger twice with same name (handlers already present)
+    l1 = get_logger("test.duplicate.logger")
+    l2 = get_logger("test.duplicate.logger")
+    assert l1 is l2
+
+    # 6. gemini_audio part without inline_data + retry attempt 2 succeeding
+    class EmptyPartThenSuccessSession:
+        def __init__(self, attempt_num: int) -> None:
+            self._attempt = attempt_num
+
+        async def __aenter__(self) -> "EmptyPartThenSuccessSession":
+            return self
+
+        async def __aexit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
+            pass
+
+        async def send(self, input: str, end_of_turn: bool = True) -> None:
+            pass
+
+        async def receive(self) -> AsyncGenerator[MagicMock, None]:
+            if self._attempt == 1:
+                raise TimeoutError("first attempt fails")
+            resp = MagicMock()
+            empty_part = MagicMock()
+            empty_part.inline_data = None
+            good_part = MagicMock()
+            good_part.inline_data = MagicMock()
+            good_part.inline_data.data = b"\x00\x01" * 50
+            resp.server_content = MagicMock()
+            resp.server_content.model_turn = MagicMock()
+            resp.server_content.model_turn.parts = [empty_part, good_part]
+            resp.server_content.turn_complete = True
+            yield resp
+
+    attempts = {"count": 0}
+
+    def _connect_side_effect(*args: object, **kwargs: object) -> EmptyPartThenSuccessSession:
+        attempts["count"] += 1
+        return EmptyPartThenSuccessSession(attempts["count"])
+
+    mock_audio_client = MagicMock()
+    mock_audio_client.aio.live.connect.side_effect = _connect_side_effect
+    with patch("google.genai.Client", return_value=mock_audio_client), patch("asyncio.sleep", AsyncMock()):
+        wav_b64 = await synthesize_live_audio_base64(
+            text="Test retry.",
+            project="test-proj",
+            location="us-central1",
+            live_model="gemini-live-2.5-flash-native-audio",
+        )
+    assert base64.b64decode(wav_b64).startswith(b"RIFF")
+
+    # 7. StorageService.close when connection is None
+    storage = StorageService(db_path=str(tmp_path / "unused.db"))
+    await storage.close()
+
+    # 8. TelemetryService Google AQI non-200, WAQI non-ok, and expired cache
+    t_service = TelemetryService()
+    t_service._settings.google_air_quality_api_key = "fake-key"
+    google_500 = httpx.Response(status_code=500, request=httpx.Request("POST", "https://airquality.googleapis.com"))
+    waqi_err = httpx.Response(
+        status_code=200,
+        json={"status": "error", "data": "Unknown station"},
+        request=httpx.Request("GET", "https://api.waqi.info"),
+    )
+    with (
+        patch("httpx.AsyncClient.post", new_callable=AsyncMock, return_value=google_500),
+        patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=waqi_err),
+    ):
+        cond = await t_service.fetch_current_conditions("New Delhi")
+    assert cond.pm25 > 0.0
+    t_service._settings.google_air_quality_api_key = ""
+
+    # Expired cache entry triggers recomputation
+    f1 = t_service.generate_diurnal_forecast("New Delhi", "2026-11-28")
+    cache_key = "new delhi_2026-11-28"
+    t_service._cache[cache_key] = (datetime.now(UTC) - timedelta(hours=2), f1)
+    f2 = t_service.generate_diurnal_forecast("New Delhi", "2026-11-28")
+    assert f2.city == "New Delhi"

@@ -17,7 +17,7 @@ type RawRecord = Record<string, unknown>;
 
 export function normalizeDiurnalForecast(raw: unknown, city: string = 'New Delhi'): DiurnalForecast {
   if (!raw || typeof raw !== 'object') {
-    const list = MOCK_DIURNAL_FORECAST.hourly_forecast || [];
+    const list = MOCK_DIURNAL_FORECAST.hourly_forecast;
     return {
       ...MOCK_DIURNAL_FORECAST,
       city,

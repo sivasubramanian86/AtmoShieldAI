@@ -36,20 +36,19 @@ class DeterministicImpactLedgerAgent:
                 member_savings[act.member_id] += act.dosage_saved_ug
 
         for member_id, saved_ug in member_savings.items():
-            member = member_map.get(member_id)
-            if member:
-                alveolar = round(saved_ug * ICRP_ALVEOLAR_FRACTION, 4)
-                member_records.append(
-                    InhalationDosageRecord(
-                        member_id=member.id,
-                        member_name=member.name,
-                        cohort=member.cohort,
-                        baseline_dose_ug=round(saved_ug * 1.5, 4),
-                        mitigated_dose_ug=round(saved_ug * 0.5, 4),
-                        dose_avoided_ug=round(saved_ug, 4),
-                        alveolar_avoided_ug=alveolar,
-                    )
+            member = member_map[member_id]
+            alveolar = round(saved_ug * ICRP_ALVEOLAR_FRACTION, 4)
+            member_records.append(
+                InhalationDosageRecord(
+                    member_id=member.id,
+                    member_name=member.name,
+                    cohort=member.cohort,
+                    baseline_dose_ug=round(saved_ug * 1.5, 4),
+                    mitigated_dose_ug=round(saved_ug * 0.5, 4),
+                    dose_avoided_ug=round(saved_ug, 4),
+                    alveolar_avoided_ug=alveolar,
                 )
+            )
 
         now_utc = datetime.now(UTC)
         total_avoided = plan.total_dosage_avoided_ug

@@ -136,7 +136,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
   }, [messages, loading]);
 
   useEffect(() => {
-    const win = (typeof window !== 'undefined' ? window : {}) as WindowWithSpeech;
+    const win = window as unknown as WindowWithSpeech;
     const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
@@ -177,7 +177,7 @@ export const PranaHologramAssistant: React.FC<PranaHologramAssistantProps> = ({
         liveAudioRef.current.pause();
         liveAudioRef.current = null;
       }
-      const win = (typeof window !== 'undefined' ? window : {}) as WindowWithSpeech;
+      const win = window as unknown as WindowWithSpeech;
       const AudioConstructor = win.Audio;
       if (!AudioConstructor) return false;
       const isMp3 =

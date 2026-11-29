@@ -55,32 +55,32 @@ export const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
   const tabs: TabItem[] = [
     {
       id: 'chronometer',
-      label: t.tabNav?.chronometerLabel || 'Chronometer',
-      sublabel: t.tabNav?.chronometerSub || 'Diurnal 24h & Inversion Curve',
+      label: t.tabNav.chronometerLabel,
+      sublabel: t.tabNav.chronometerSub,
       icon: Clock,
     },
     {
       id: 'family-radar',
-      label: t.tabNav?.familyRadarLabel || 'Family Radar',
-      sublabel: t.tabNav?.familyRadarSub || 'Demographics & Inhalation',
+      label: t.tabNav.familyRadarLabel,
+      sublabel: t.tabNav.familyRadarSub,
       icon: Users,
     },
     {
       id: 'routine-shifter',
-      label: t.tabNav?.routineShifterLabel || 'Routine Shifter',
-      sublabel: t.tabNav?.routineShifterSub || 'Clean-Air Valley Scheduling',
+      label: t.tabNav.routineShifterLabel,
+      sublabel: t.tabNav.routineShifterSub,
       icon: ArrowRightLeft,
     },
     {
       id: 'iaq-studio',
-      label: t.tabNav?.iaqStudioLabel || 'IAQ Studio',
-      sublabel: t.tabNav?.iaqStudioSub || 'Corsi-Rosenthal Box Purifier',
+      label: t.tabNav.iaqStudioLabel,
+      sublabel: t.tabNav.iaqStudioSub,
       icon: Wind,
     },
     {
       id: 'impact-ledger',
-      label: t.tabNav?.impactLedgerLabel || 'Impact Ledger',
-      sublabel: t.tabNav?.impactLedgerSub || 'SHA-256 Receipt & Cigarettes',
+      label: t.tabNav.impactLedgerLabel,
+      sublabel: t.tabNav.impactLedgerSub,
       icon: Award,
     },
   ];

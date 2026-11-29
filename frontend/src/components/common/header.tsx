@@ -116,11 +116,11 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const getAqiCategory = (aqi: number) => {
-    if (aqi <= 50) return t.header.aqiGood || 'Good';
-    if (aqi <= 100) return t.header.aqiModerate || 'Moderate';
-    if (aqi <= 200) return t.header.aqiPoor || 'Poor';
-    if (aqi <= 300) return t.header.aqiVeryPoor || 'Very Poor';
-    return t.header.aqiSevere || 'Severe Smog';
+    if (aqi <= 50) return t.header.aqiGood;
+    if (aqi <= 100) return t.header.aqiModerate;
+    if (aqi <= 200) return t.header.aqiPoor;
+    if (aqi <= 300) return t.header.aqiVeryPoor;
+    return t.header.aqiSevere;
   };
 
   // Group cities by region for neat dropdown display
@@ -150,40 +150,40 @@ export const Header: React.FC<HeaderProps> = ({
               {t.header.locationLabel}
             </span>
             <select
-              aria-label={t.header.locationLabel || 'Select City'}
+              aria-label={t.header.locationLabel}
               value={city}
               onChange={(e) => onCityChange(e.target.value)}
               className="text-xs font-bold bg-slate-100 dark:bg-smog-800 border border-slate-300 dark:border-smog-700 rounded-xl px-2.5 py-1.5 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 max-w-[170px] sm:max-w-[220px]"
             >
-              <optgroup label={t.header.metroGroup || 'Metro Cities'}>
+              <optgroup label={t.header.metroGroup}>
                 {metroCities.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name} ({c.state})
                   </option>
                 ))}
               </optgroup>
-              <optgroup label={t.header.ncrGroup || 'NCR & North India (Smog Hotspots)'}>
+              <optgroup label={t.header.ncrGroup}>
                 {ncrNorthCities.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name} ({c.state})
                   </option>
                 ))}
               </optgroup>
-              <optgroup label={t.header.westGroup || 'Central & Western Centers'}>
+              <optgroup label={t.header.westGroup}>
                 {centralWestCities.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name} ({c.state})
                   </option>
                 ))}
               </optgroup>
-              <optgroup label={t.header.southGroup || 'Southern & Eastern Centers'}>
+              <optgroup label={t.header.southGroup}>
                 {southEastCities.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name} ({c.state})
                   </option>
                 ))}
               </optgroup>
-              <optgroup label={t.header.globalGroup || 'Global Comparison Basins'}>
+              <optgroup label={t.header.globalGroup}>
                 {globalCities.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name} ({c.state})
@@ -247,7 +247,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-smog-800 border border-slate-300 dark:border-smog-700 rounded-xl px-2 py-1">
             <Languages className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
             <select
-              aria-label={t.header.selectLanguage || 'Select Language'}
+              aria-label={t.header.selectLanguage}
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
               className="text-xs font-bold bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
@@ -287,7 +287,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* SOS Ambulance */}
           <a
             href="tel:108"
-            aria-label={t.header.sosTooltip || 'Emergency Ambulance 108'}
+            aria-label={t.header.sosTooltip}
             className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 transition shrink-0"
             title={t.header.sosTooltip}
           >

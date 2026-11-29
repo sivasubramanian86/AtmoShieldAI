@@ -64,7 +64,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = {
     language,
     setLanguage,
-    t: dictionaries[language] || en,
+    t: dictionaries[language],
     languages: SUPPORTED_LANGUAGES,
   };
 

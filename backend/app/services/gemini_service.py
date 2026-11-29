@@ -116,6 +116,7 @@ class GeminiService:
             candidate_models = [self._settings.gemini_flash_model, "gemini-2.0-flash", "gemini-1.5-flash"]
 
         from google import genai
+        from google.genai import types
 
         # Production enforces Vertex AI Enterprise Agent Platform (ADC/WIF) per Google SAIF
         use_vertex = (
@@ -132,14 +133,18 @@ class GeminiService:
         else:
             client = genai.Client(api_key=self._settings.gemini_api_key)
 
-        _ = system_instruction
+        gen_config = types.GenerateContentConfig(system_instruction=system_instruction or None)
         last_error: Exception | None = None
         for model_name in candidate_models:
             try:
-                response = await asyncio.to_thread(
-                    client.models.generate_content,
-                    model=model_name,
-                    contents=prompt,
+                response = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        client.models.generate_content,
+                        model=model_name,
+                        contents=prompt,
+                        config=gen_config,
+                    ),
+                    timeout=15.0,
                 )
                 if response and response.text:
                     return str(response.text)

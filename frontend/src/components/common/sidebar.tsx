@@ -266,10 +266,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <span className="truncate">{item.label}</span>
                           {item.badge && (
                             <span
-                              className={`text-[9px] font-mono px-1.5 py-0.2 rounded border uppercase font-bold shrink-0 ${
-                                item.badgeColor ||
-                                'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                              }`}
+                              className={`text-[9px] font-mono px-1.5 py-0.2 rounded border uppercase font-bold shrink-0 ${item.badgeColor}`}
                             >
                               {item.badge}
                             </span>

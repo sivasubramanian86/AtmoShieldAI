@@ -39,15 +39,15 @@ export const EmergencyGuideView: React.FC = () => {
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono uppercase bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-300 px-2.5 py-0.5 rounded-full border border-rose-300 dark:border-rose-700 font-bold flex items-center gap-1.5 animate-pulse">
                 <AlertOctagon className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
-                {t.emergency?.codeRedBanner || 'Hazardous Air Alert (AQI 500+)'}
+                {t.emergency.codeRedBanner}
               </span>
               <span className="text-xs text-rose-800 dark:text-rose-200 font-bold">AQI 450 – 600+ Severe Spikes</span>
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-              {t.emergency?.title || 'Code Red Smog Emergency Guide'}
+              {t.emergency.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 max-w-2xl leading-relaxed">
-              {t.emergency?.subtitle || 'Immediate medical protocols when outdoor AQI crosses 500+ hazardous levels.'}
+              {t.emergency.subtitle}
             </p>
           </div>
 
@@ -57,7 +57,7 @@ export const EmergencyGuideView: React.FC = () => {
               className="flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-lg shadow-rose-600/30 transition active:scale-95"
             >
               <PhoneCall className="h-4 w-4" />
-              <span>{t.emergency?.call108 || 'Call Emergency Ambulance: 108'}</span>
+              <span>{t.emergency.call108}</span>
             </a>
             <a
               href="tel:112"
@@ -73,7 +73,7 @@ export const EmergencyGuideView: React.FC = () => {
       <div className="bg-white dark:bg-smog-900 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-6 shadow-sm">
         <h3 className="font-extrabold text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
           <Stethoscope className="h-5 w-5" />
-          {t.emergency?.symptomsTitle || 'When to Rush to the Hospital: Emergency Red Flags'}
+          {t.emergency.symptomsTitle}
         </h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
           If any family member displays these signs during high AQI spikes, do not wait for outdoor air to clear.
@@ -83,28 +83,28 @@ export const EmergencyGuideView: React.FC = () => {
           <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/20 space-y-1">
             <div className="text-xs font-bold text-rose-700 dark:text-rose-300">Respiratory Distress</div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
-              {t.emergency?.symptom1 || 'Severe shortness of breath or inability to speak full sentences'}
+              {t.emergency.symptom1}
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/20 space-y-1">
             <div className="text-xs font-bold text-rose-700 dark:text-rose-300">Cyanosis / Hypoxia</div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
-              {t.emergency?.symptom2 || 'Bluish or grayish tint on lips, tongue, or fingernail beds'}
+              {t.emergency.symptom2}
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/20 space-y-1">
             <div className="text-xs font-bold text-rose-700 dark:text-rose-300">Cardiac Stress</div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
-              {t.emergency?.symptom3 || 'Persistent chest pain, pressure, or irregular rapid heartbeat'}
+              {t.emergency.symptom3}
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-950 bg-rose-50/50 dark:bg-rose-950/20 space-y-1">
             <div className="text-xs font-bold text-rose-700 dark:text-rose-300">Cognitive Impairment</div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
-              {t.emergency?.symptom4 || 'Sudden confusion, extreme drowsiness, or unresponsiveness in elders/infants'}
+              {t.emergency.symptom4}
             </p>
           </div>
         </div>
@@ -114,10 +114,10 @@ export const EmergencyGuideView: React.FC = () => {
       <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl p-6 shadow-sm">
         <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Wind className="h-5 w-5 text-cyan-500" />
-          {t.emergency?.cleanRoomTitle || 'The 4-Step Emergency Clean Room Protocol'}
+          {t.emergency.cleanRoomTitle}
         </h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          {t.emergency?.cleanRoomDesc || 'When outdoor air exceeds hazardous AQI 500+, isolate your family in a single airtight sanctuary room.'}
+          {t.emergency.cleanRoomDesc}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
@@ -126,10 +126,10 @@ export const EmergencyGuideView: React.FC = () => {
               1
             </div>
             <div className="font-bold text-xs text-slate-900 dark:text-slate-100">
-              {t.emergency?.step1Title || 'Choose Smallest Bedroom'}
+              {t.emergency.step1Title}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t.emergency?.step1Desc || 'Select an interior bedroom with the fewest exterior-facing windows and doors to minimize outdoor air infiltration.'}
+              {t.emergency.step1Desc}
             </p>
           </div>
 
@@ -138,10 +138,10 @@ export const EmergencyGuideView: React.FC = () => {
               2
             </div>
             <div className="font-bold text-xs text-slate-900 dark:text-slate-100">
-              {t.emergency?.step2Title || 'Seal Outer Drafts'}
+              {t.emergency.step2Title}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t.emergency?.step2Desc || 'Roll damp towels along door bottoms. Apply foam weatherstrip tape along sliding window gaps.'}
+              {t.emergency.step2Desc}
             </p>
           </div>
 
@@ -150,10 +150,10 @@ export const EmergencyGuideView: React.FC = () => {
               3
             </div>
             <div className="font-bold text-xs text-slate-900 dark:text-slate-100">
-              {t.emergency?.step3Title || 'Power Air Cleaner on High'}
+              {t.emergency.step3Title}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t.emergency?.step3Desc || 'Run your Corsi-Rosenthal box or HEPA unit on Maximum for 30 minutes to scrub particulates, then set to Medium.'}
+              {t.emergency.step3Desc}
             </p>
           </div>
 
@@ -162,10 +162,10 @@ export const EmergencyGuideView: React.FC = () => {
               4
             </div>
             <div className="font-bold text-xs text-slate-900 dark:text-slate-100">
-              {t.emergency?.step4Title || 'Zero Combustion Rule'}
+              {t.emergency.step4Title}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t.emergency?.step4Desc || 'Strictly prohibit incense sticks, dhoop, mosquito coils, smoking, or unvented gas cooking inside the safe room.'}
+              {t.emergency.step4Desc}
             </p>
           </div>
         </div>
@@ -175,61 +175,61 @@ export const EmergencyGuideView: React.FC = () => {
       <div className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl p-6 shadow-sm">
         <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <ShieldAlert className="h-5 w-5 text-teal-500" />
-          {t.emergency?.maskTableTitle || 'The Truth About Smog Masks: Filtration Comparison'}
+          {t.emergency.maskTableTitle}
         </h3>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 dark:bg-smog-800 text-slate-500 dark:text-slate-400 font-semibold uppercase text-[10px]">
               <tr>
-                <th className="py-2.5 px-3 rounded-l-lg">{t.emergency?.colMaskType || 'Mask Type'}</th>
-                <th className="py-2.5 px-3 text-center">{t.emergency?.colProtection || 'PM2.5 Protection'}</th>
-                <th className="py-2.5 px-3">{t.emergency?.colLeakage || 'Leakage Risk'}</th>
-                <th className="py-2.5 px-3 text-right rounded-r-lg">{t.emergency?.colAdvice || 'Doctor Recommendation'}</th>
+                <th className="py-2.5 px-3 rounded-l-lg">{t.emergency.colMaskType}</th>
+                <th className="py-2.5 px-3 text-center">{t.emergency.colProtection}</th>
+                <th className="py-2.5 px-3">{t.emergency.colLeakage}</th>
+                <th className="py-2.5 px-3 text-right rounded-r-lg">{t.emergency.colAdvice}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-smog-800 text-slate-700 dark:text-slate-300">
               <tr className="bg-rose-50/30 dark:bg-rose-950/20">
                 <td className="py-3 px-3 font-semibold text-rose-700 dark:text-rose-300">
-                  {t.emergency?.maskCloth || 'Cloth Mask / Bandana / Scarf'}
+                  {t.emergency.maskCloth}
                 </td>
                 <td className="py-3 px-3 text-center font-mono font-bold text-rose-600">
-                  {t.emergency?.maskClothProt || '~15% Only'}
+                  {t.emergency.maskClothProt}
                 </td>
                 <td className="py-3 px-3 text-rose-600">
-                  {t.emergency?.maskClothLeak || 'Extreme (85% soot passes through)'}
+                  {t.emergency.maskClothLeak}
                 </td>
                 <td className="py-3 px-3 text-right text-rose-700 dark:text-rose-300 font-bold">
-                  {t.emergency?.maskClothAdv || 'Unsafe for Smog'}
+                  {t.emergency.maskClothAdv}
                 </td>
               </tr>
               <tr>
                 <td className="py-3 px-3 font-semibold">
-                  {t.emergency?.maskSurgical || 'Standard 3-Ply Surgical Mask'}
+                  {t.emergency.maskSurgical}
                 </td>
                 <td className="py-3 px-3 text-center font-mono font-bold text-amber-500">
-                  {t.emergency?.maskSurgicalProt || '~60%'}
+                  {t.emergency.maskSurgicalProt}
                 </td>
                 <td className="py-3 px-3 text-slate-500">
-                  {t.emergency?.maskSurgicalLeak || 'Moderate (Gaps at cheeks & nose)'}
+                  {t.emergency.maskSurgicalLeak}
                 </td>
                 <td className="py-3 px-3 text-right text-amber-600">
-                  {t.emergency?.maskSurgicalAdv || 'Emergency Backup Only'}
+                  {t.emergency.maskSurgicalAdv}
                 </td>
               </tr>
               <tr className="bg-emerald-50/40 dark:bg-emerald-950/20 font-semibold">
                 <td className="py-3 px-3 font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-emerald-500" />
-                  {t.emergency?.maskN95 || 'Certified N95 / FFP2 / KN95 Respirator'}
+                  {t.emergency.maskN95}
                 </td>
                 <td className="py-3 px-3 text-center font-mono font-black text-emerald-600 dark:text-emerald-400">
-                  {t.emergency?.maskN95Prot || '95.0%+'}
+                  {t.emergency.maskN95Prot}
                 </td>
                 <td className="py-3 px-3 text-emerald-700 dark:text-emerald-300">
-                  {t.emergency?.maskN95Leak || 'Low (When nose-pin is pinched snugly)'}
+                  {t.emergency.maskN95Leak}
                 </td>
                 <td className="py-3 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                  {t.emergency?.maskN95Adv || 'Gold Standard for Smog'}
+                  {t.emergency.maskN95Adv}
                 </td>
               </tr>
             </tbody>

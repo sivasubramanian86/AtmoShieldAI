@@ -53,6 +53,7 @@ convention = "google"
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["backend/tests"]
+addopts = "--cov=backend/app --cov-branch --cov-report=term-missing --cov-fail-under=100"
 markers = [
     "unit: Unit tests focusing on isolated algorithms, domain logic, and models",
     "integration: Integration tests verifying agent mesh communication and API routes",

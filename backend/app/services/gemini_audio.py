@@ -109,19 +109,22 @@ async def synthesize_live_audio_base64(
             return pcm_chunks
 
         chunks: list[bytes] = []
-        for attempt in range(1, 3):
+        attempt = 0
+        while attempt < 2:
+            attempt += 1
             try:
                 chunks = await asyncio.wait_for(_attempt_connect_and_stream(), timeout=25.0)
-                break
+                attempt = 2
             except Exception as stream_err:
                 err_repr = str(stream_err) or type(stream_err).__name__
                 _LOGGER.info("Vertex AI Live audio stream attempt %d failed (%s); retrying.", attempt, err_repr)
                 if attempt == 2:
                     if pcm_chunks:
                         chunks = pcm_chunks
-                        break
-                    raise stream_err
-                await asyncio.sleep(0.4)
+                    else:
+                        raise stream_err
+                else:
+                    await asyncio.sleep(0.4)
 
         if chunks:
             wav_buf = io.BytesIO()

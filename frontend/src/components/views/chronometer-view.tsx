@@ -50,7 +50,7 @@ export const ChronometerView: React.FC<ChronometerViewProps> = ({ forecast }) =>
     currentSystemHour >= 12 && currentSystemHour <= 16 ? currentSystemHour : 13
   );
 
-  const list = forecast?.hourly_forecast || forecast?.hourly || [];
+  const list = forecast.hourly_forecast || forecast.hourly || [];
   const currentHourData =
     list.find((h) => h.hour === selectedHour) ||
     list[13] ||

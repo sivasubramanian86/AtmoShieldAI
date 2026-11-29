@@ -42,10 +42,10 @@ export const FAQView: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [openIds, setOpenIds] = useState<string[]>(['faq-1', 'faq-4', 'faq-7']);
 
-  const filterAllLabel = t.faq?.filterAll || 'All';
-  const catKidsLabel = t.faq?.catKids || 'Kids & Students';
-  const catParentsLabel = t.faq?.catParents || 'Parents & Home';
-  const catEldersLabel = t.faq?.catElders || 'Elders & Health';
+  const filterAllLabel = t.faq.filterAll;
+  const catKidsLabel = t.faq.catKids;
+  const catParentsLabel = t.faq.catParents;
+  const catEldersLabel = t.faq.catElders;
 
   const categories = [filterAllLabel, catKidsLabel, catParentsLabel, catEldersLabel];
 
@@ -53,60 +53,60 @@ export const FAQView: React.FC = () => {
     {
       id: 'faq-1',
       category: catKidsLabel,
-      question: t.faq?.q1 || 'Why does the air feel so smoky in the morning, but gets cleaner in the afternoon?',
-      answer: t.faq?.a1 || 'Cold morning air traps vehicle emissions near ground level. Around noon, sunshine warms the earth, causing warm air to rise and puncture this lid, dispersing pollutants.',
-      takeaway: t.faq?.t1 || 'Rule of thumb: Mornings are for indoor puzzles; sunny afternoons (12 PM - 4 PM) are for outdoor play!',
+      question: t.faq.q1,
+      answer: t.faq.a1,
+      takeaway: t.faq.t1,
     },
     {
       id: 'faq-2',
       category: catKidsLabel,
-      question: t.faq?.q2 || 'Can I just wear a cool cloth bandana or handkerchief to school?',
-      answer: t.faq?.a2 || 'Cloth fabrics only filter about 15% of toxic PM2.5 soot; particles pass straight through the weave into lung alveoli.',
-      mythBusted: t.faq?.m2 || 'Cloth masks, dupattas, and scarves do NOT protect against PM2.5 smog.',
-      takeaway: t.faq?.t2 || 'Always wear a certified N95, KN95, or FFP2 respirator with the nose-clip pinched snugly.',
+      question: t.faq.q2,
+      answer: t.faq.a2,
+      mythBusted: t.faq.m2,
+      takeaway: t.faq.t2,
     },
     {
       id: 'faq-3',
       category: catKidsLabel,
-      question: t.faq?.q3 || 'Does running outside during smog make my lungs stronger like endurance training?',
-      answer: t.faq?.a3 || 'No, it causes severe airway inflammation. Mouth breathing during exertion pulls 4 to 5 times more toxic particulates deep into the lungs.',
-      takeaway: t.faq?.t3 || 'Save heavy running, cycling, or sports for the afternoon Golden Sun Window.',
+      question: t.faq.q3,
+      answer: t.faq.a3,
+      takeaway: t.faq.t3,
     },
     {
       id: 'faq-4',
       category: catParentsLabel,
-      question: t.faq?.q4 || 'Can indoor plants like Snake Plant or Areca Palm replace an electric air purifier?',
-      answer: t.faq?.a4 || 'Plants absorb trace VOC chemicals but lack the mechanical CFM airflow required to capture fine PM2.5 particulates in a sealed room.',
-      mythBusted: t.faq?.m4 || 'Plants cannot filter fine particulate smog (PM2.5).',
-      takeaway: t.faq?.t4 || 'Keep plants for green joy, but rely on active filters (like our ₹3,400 Corsi-Rosenthal DIY box) to scrub soot.',
+      question: t.faq.q4,
+      answer: t.faq.a4,
+      mythBusted: t.faq.m4,
+      takeaway: t.faq.t4,
     },
     {
       id: 'faq-5',
       category: catParentsLabel,
-      question: t.faq?.q5 || 'Is wet-mopping really effective against winter indoor dust?',
-      answer: t.faq?.a5 || 'Dry brooms fling microscopic settled soot back into breathing zones for 4+ hours. Wet microfiber mopping binds and removes the particles safely.',
-      takeaway: t.faq?.t5 || 'Never dry-sweep during smog season; wet-mop twice daily with saline water or microfiber.',
+      question: t.faq.q5,
+      answer: t.faq.a5,
+      takeaway: t.faq.t5,
     },
     {
       id: 'faq-6',
       category: catParentsLabel,
-      question: t.faq?.q6 || 'How do I protect my newborn infant or toddler from indoor air pollution?',
-      answer: t.faq?.a6 || 'Babies breathe 2 to 3 times faster per pound of body weight than adults. Create a clean nursery, run air filtration continuously, and avoid incense or mosquito coils.',
-      takeaway: t.faq?.t6 || 'Never burn incense or coils indoors during winter smog; keep the nursery sealed with a filter.',
+      question: t.faq.q6,
+      answer: t.faq.a6,
+      takeaway: t.faq.t6,
     },
     {
       id: 'faq-7',
       category: catEldersLabel,
-      question: t.faq?.q7 || 'I have taken a 6:00 AM morning walk for 40 years. Why is it dangerous to do so now?',
-      answer: t.faq?.a7 || 'Between November and January, 6:00 AM is the single most toxic hour due to atmospheric inversion, concentrating pollutants near the ground.',
-      takeaway: t.faq?.t7 || 'Reschedule walks to sunny midday hours (12:30 PM – 3:30 PM) when the inversion lid is broken.',
+      question: t.faq.q7,
+      answer: t.faq.a7,
+      takeaway: t.faq.t7,
     },
     {
       id: 'faq-8',
       category: catParentsLabel,
-      question: t.faq?.q8 || 'Where is the best place to position my room air cleaner?',
-      answer: t.faq?.a8 || 'Place the unit centrally away from walls and curtains, elevated 1-2 feet off the ground, with uninterrupted intake on all sides.',
-      takeaway: t.faq?.t8 || 'Keep purifier intake clear of obstructions and close windows during operation.',
+      question: t.faq.q8,
+      answer: t.faq.a8,
+      takeaway: t.faq.t8,
     },
   ];
 
@@ -135,10 +135,10 @@ export const FAQView: React.FC = () => {
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Zero Technical Jargon</span>
             </div>
             <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
-              {t.faq?.title || 'Smog FAQs & Myth Busters'}
+              {t.faq.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-2xl leading-relaxed">
-              {t.faq?.subtitle || 'Clear, doctor-reviewed answers in simple language for parents, children, and elders.'}
+              {t.faq.subtitle}
             </p>
           </div>
 

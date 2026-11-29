@@ -39,6 +39,8 @@ env/
 htmlcov/
 coverage/
 frontend/coverage/
+.vitest/
+*.tsbuildinfo
 .tox/
 .nox/
 coverage.xml
