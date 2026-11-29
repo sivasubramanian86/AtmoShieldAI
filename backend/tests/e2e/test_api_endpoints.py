@@ -54,11 +54,20 @@ async def test_sre_metrics_endpoint_and_tracker(async_client: AsyncClient) -> No
 
     response = await async_client.get("/metrics")
     assert response.status_code == 200
+    assert "X-Request-ID" in response.headers
+    assert "X-Cloud-Trace-Context" in response.headers
     data = response.json()
     assert "metrics" in data
     assert data["metrics"]["sli_availability_ratio"] >= 0.0
     assert "latency_p50_ms" in data["metrics"]
     assert data["metrics"]["total_requests"] >= 1
+
+    custom_resp = await async_client.get(
+        "/health",
+        headers={"X-Request-ID": "custom-id-123", "X-Cloud-Trace-Context": "trace-abc/1;o=1"},
+    )
+    assert custom_resp.headers["X-Request-ID"] == "custom-id-123"
+    assert custom_resp.headers["X-Cloud-Trace-Context"] == "trace-abc/1;o=1"
 
     # Unit test SREMetricsTracker buffer eviction and edge cases
     tracker = SREMetricsTracker()

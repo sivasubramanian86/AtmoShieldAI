@@ -171,10 +171,12 @@ export const FAQView: React.FC = () => {
 
       {/* FAQ Accordion List */}
       <div className="space-y-3">
-        {filteredFaqs.map((faq) => {
-          const isOpen = openIds.includes(faq.id);
+        {(() => {
+          const openIdSet = new Set(openIds);
+          return filteredFaqs.map((faq) => {
+            const isOpen = openIdSet.has(faq.id);
 
-          return (
+            return (
             <div
               key={faq.id}
               className="bg-white dark:bg-smog-900 border border-slate-200 dark:border-smog-800 rounded-2xl overflow-hidden shadow-sm transition hover:border-slate-300 dark:hover:border-smog-700"
@@ -230,7 +232,8 @@ export const FAQView: React.FC = () => {
               )}
             </div>
           );
-        })}
+        });
+      })()}
       </div>
     </div>
   );

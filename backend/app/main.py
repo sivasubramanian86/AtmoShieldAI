@@ -1,6 +1,7 @@
 """FastAPI application factory, security headers, exception handlers, and lifecycle management."""
 
 import time
+import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -146,11 +147,15 @@ def create_app() -> FastAPI:
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
-        """Record request duration and availability SLI metrics."""
+        """Record request duration, availability SLI metrics, and attach distributed trace IDs."""
+        request_id = request.headers.get("X-Request-ID") or f"atmoshield-{uuid.uuid4().hex[:12]}"
+        trace_context = request.headers.get("X-Cloud-Trace-Context") or f"{uuid.uuid4().hex}/0;o=1"
         start_time = time.perf_counter()
         response = await call_next(request)
         duration_ms = (time.perf_counter() - start_time) * 1000.0
         metrics_tracker.record_request(response.status_code, duration_ms)
+        response.headers["X-Request-ID"] = request_id
+        response.headers["X-Cloud-Trace-Context"] = trace_context
         return response
 
     @app.middleware("http")

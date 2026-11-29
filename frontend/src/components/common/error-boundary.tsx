@@ -10,6 +10,7 @@
 
 import React from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 /**
  * State contract for the ErrorBoundary component.
@@ -48,6 +49,18 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
    */
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { hasError: true, message: error.message || 'Unexpected application error' };
+  }
+
+  /**
+   * Logs caught exceptions through the centralized structured frontend logger.
+   *
+   * @param error - The caught runtime exception.
+   * @param errorInfo - React component stack trace.
+   */
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    logger.error('Uncaught error trapped by ErrorBoundary', error, {
+      componentStack: errorInfo.componentStack,
+    });
   }
 
   /**
